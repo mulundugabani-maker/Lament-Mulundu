@@ -108,6 +108,22 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
 </head>
 <body>
 
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#who:not(:empty){font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#a89a86;border:1px solid rgba(201,169,110,.35);border-radius:999px;padding:6px 12px;background:rgba(201,169,110,.06);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#contents{padding:4px 0}
+#contents #clist{display:flex;flex-direction:column}
+#contents .citem{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid rgba(201,169,110,.14);padding:11px 2px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+#contents .citem:disabled{cursor:default;opacity:.45}
+#contents .ct{font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#e9dfcc}
+#contents .cs{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a7d6c;white-space:nowrap}
+#contents .cs.read{color:#c9a96e}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.tier{background:transparent;border:1px solid rgba(201,169,110,.25);border-radius:14px;padding:12px;text-align:left;color:#e9dfcc;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit}
+.tier.on{border-color:#c9a96e;background:rgba(201,169,110,.08)}
+.tier .tn{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a89a86}
+.tier .tp{font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#e9dfcc}
+</style>
 <main class="shelf">
   <div class="top">
     <a href="../">← Lemba</a>
@@ -179,6 +195,8 @@ const db = getFirestore(app);
 
 // Front matter is fixed in this page. Chapters come from the database.
 const FRONT = [{"id": "about", "label": "About the book", "title": "The Burden of Being Created", "paras": ["Some questions you keep to yourself.", "A novel by Lament Mulundu. Fiction · Literary · Coming of age.", "A coming-of-age Christian existential story following Lubuto, a young student navigating friendship, love, faith, mortality, and the difficult questions surrounding human existence. It explores the intersection of youthful innocence, spiritual awakening, and the search for truth."]}, {"id": "back", "label": "Back cover", "title": "About the author", "paras": ["Set in a boarding school where obedience is rewarded and questions are quietly discouraged, this is a story about growing up between what you are told to believe and what you begin to wonder. Honest, tender and at times funny, it asks what we owe the people who made us, and what it costs to find out who we are.", "Mr. Lament Mulundu is a young Zambian writer and a student at the Copperbelt University, where he is studying for a Bachelor of Science in Marketing. He also works in IT support through LM Services and shares his writing on his own online platform, Lament·Mulundu.", "The Burden of Being Created is his novel about the questions young people carry quietly.", "LAMENT·MULUNDU · mulundugabani-maker.github.io/Lament-Mulundu"]}, {"id": "ack", "label": "Acknowledgements", "title": "", "paras": ["No book is written alone. I am grateful to the people who walked with me through the years this story draws from, and to the teachers who shaped the person who wrote it.", "To my friends: Emmanuel Mumembe, Kasongo Nkumbula, Darius Chingangu, Inonge Mukuni, Bupe Mwale, Nawa Nang'omba, Joseph Mukuwa, Gift Kasasi, Ackim Muuka, Mestina Banda, Michelo Simbwalanga, Joseph Kameya, John Banda, Patrick Chomba, Cleopatra Mwaba and James Ngandwe. You laughed with me, argued with me and made me braver than I was. Some of you may recognise yourselves in these pages. I hope you will forgive me for borrowing a little of your voices.", "To Mr Mutenguna, my former History teacher and Deputy Headteacher at Makoye Secondary School, who left us in 2026. May his soul rest in peace.", "To Mr Chisenga, my former Literature teacher and Head of Department in the English and Languages department at Makoye Secondary School. You saw something in me before I could name it, and you encouraged me to take the written word seriously. You helped shape the writer I am today, and I am deeply grateful."]}, {"id": "ded", "label": "Dedication", "title": "", "paras": ["For Janet Magwalayi,\nmy classmate, the most cheerful and the most intelligent friend I have ever known,\ntaken from us in 2011.", "Some people stay with us in everything we write."]}, {"id": "note", "label": "Note", "title": "A note before you begin", "paras": ["This book began with a question I could not say out loud: what do you do with the parts of yourself that you were never invited to show? Growing up, I learned that some feelings were easier to hold in than to explain, and that a quiet child was often a safe child. I carried my questions for a long time, not because I had no courage, but because I did not know where to put them down.", "The Burden of Being Created is the story of Lubuto, a boy who does everything he is asked and still feels the weight of what he cannot say. He loves the people around him, even when he is afraid of them. He wants to believe, even when he is not sure what he believes. I wrote him for everyone who has ever sat in a crowded room and felt completely alone.", "So I ask you to read gently. You do not have to agree with Lubuto, and you do not have to be finished with your own questions. If something in these pages reaches you, I hope it reminds you that the things we hold quietly are still ours to speak, when we are ready. Thank you for being here."]}];
+const ADMIN_UID = '1q8PH5YBoYcjWK7kqVpssb9j2cs2';
+const isAdminUser = () => !!user && user.uid === ADMIN_UID;
 const WPM = 400;
 
 const $ = (s) => document.querySelector(s);
@@ -221,6 +239,7 @@ let access = false;
 let done = [];
 let requests = [];
 let chaptersDone = 0;
+let tier = 'early';
 let PARTS = [];
 let cur = { part: 0, page: 0 };
 const started = {};
@@ -240,6 +259,7 @@ function finished(i) {
 // Part 0 is the access page. Every other part needs access and the part before it finished.
 function unlocked(i) {
   if (i === 0) return true;
+  if (isAdminUser()) return true;
   if (!access) return false;
   const p = PARTS[i];
   if (p.no) return p.no === 1 ? done.includes('note') : chaptersDone >= p.no - 1;
@@ -255,7 +275,8 @@ function frontier() {
 // once the reader has finished chapter N-1, so later chapters are never sent early.
 async function loadChapters() {
   const out = [];
-  for (let k = 1; k <= chaptersDone + 1; k++) {
+  const last = isAdminUser() ? 60 : chaptersDone + 1;
+  for (let k = 1; k <= last; k++) {
     try {
       const s = await getDoc(doc(db, 'book', 'ch-' + String(k).padStart(2, '0')));
       if (!s.exists()) break;
@@ -271,7 +292,7 @@ async function loadUser() {
     getDoc(doc(db, 'bookProgress', user.uid)),
     getDocs(query(collection(db, 'bookRequests'), where('uid', '==', user.uid)))
   ]);
-  access = acc.exists();
+  access = acc.exists() || isAdminUser();
   const pd = prog.exists() ? prog.data() : {};
   done = Array.isArray(pd.done) ? pd.done : [];
   chaptersDone = typeof pd.chapters === 'number' ? pd.chapters : 0;
@@ -356,8 +377,17 @@ function renderAccess() {
     if (requests.some((r) => r.status === 'rejected')) {
       box.append(el('p', '', 'We could not confirm that payment. Please check the transaction ID and send it again.'));
     }
-    box.append(el('p', 'money', 'K000 by mobile money.'));
-    box.append(el('p', '', 'Pay, then send your name and transaction ID below. Access is confirmed by hand.'));
+    const tiers = el('div', 'tiers');
+    [['early', 'Early access', 'K20'], ['regular', 'Regular', 'K50']].forEach(([k, name, price]) => {
+      const t = el('button', 'tier' + (tier === k ? ' on' : ''));
+      t.type = 'button';
+      t.append(el('span', 'tn', name), el('span', 'tp', price));
+      t.onclick = () => { tier = k; renderAccess(); };
+      tiers.append(t);
+    });
+    box.append(tiers);
+    box.append(el('p', 'money', 'Pay ' + (tier === 'early' ? 'K20 (early access)' : 'K50') + ' by mobile money.'));
+    box.append(el('p', '', 'Then send your name and transaction ID below. Access is confirmed by hand.'));
     const f = el('form', 'req');
     f.append(field('Your name', 'rName', 'Name on your account'), field('Mobile money transaction ID', 'rTxn', 'e.g. MM123456789'));
     const b = el('button', 'btn', 'Send request');
@@ -371,8 +401,8 @@ function renderAccess() {
       const id = txn.replace(/\//g, '-');
       b.disabled = true;
       try {
-        await setDoc(doc(db, 'bookRequests', id), { uid: user.uid, name, email: user.email || '', txn, status: 'pending', ts: Date.now() });
-        requests.push({ id, uid: user.uid, name, txn, status: 'pending' });
+        await setDoc(doc(db, 'bookRequests', id), { uid: user.uid, name, email: user.email || '', txn, tier, status: 'pending', ts: Date.now() });
+        requests.push({ id, uid: user.uid, name, txn, tier, status: 'pending' });
         renderAccess();
         toast('Request sent. Access opens once your payment is confirmed.');
       } catch (err) {
@@ -403,6 +433,7 @@ function render() {
     if (p.title && p.label) { page.append(el('p', 'kicker', p.label)); page.append(el('h2', '', p.title)); }
     else page.append(el('h2', '', p.title || p.label));
   }
+  if (!p.paras.length) page.append(el('p', 'lockmsg', 'This part is being prepared. Check back soon.'));
   p.pages[cur.page].forEach((t) => {
     if (t === '* * *') page.append(el('div', 'orn', '✦  ✦  ✦'));
     else page.append(el('p', '', t));
@@ -431,7 +462,9 @@ async function finish() {
     return;
   }
   try {
-    if (p.no) {
+    if (isAdminUser()) {
+      // Admin reads freely; progress is not saved for the admin account.
+    } else if (p.no) {
       await setDoc(doc(db, 'bookProgress', user.uid), { chapters: p.no, done, upd: Date.now() }, { merge: true });
       chaptersDone = p.no;
     } else {
