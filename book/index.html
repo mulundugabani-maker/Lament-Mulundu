@@ -264,6 +264,7 @@ let done = [];
 let requests = [];
 let chaptersDone = 0;
 let tier = 'early';
+let loadErr = null;
 let PARTS = [];
 let cur = { part: 0, page: 0 };
 const started = {};
@@ -311,16 +312,19 @@ async function loadChapters() {
   return out;
 }
 async function loadUser() {
+  loadErr = null;
+  // Each read is isolated, so one failing read does not stop the shelf from opening.
+  const safe = (pr) => pr.catch((e) => { loadErr = e; return null; });
   const [acc, prog, reqs] = await Promise.all([
-    getDoc(doc(db, 'bookAccess', user.uid)),
-    getDoc(doc(db, 'bookProgress', user.uid)),
-    getDocs(query(collection(db, 'bookRequests'), where('uid', '==', user.uid)))
+    safe(getDoc(doc(db, 'bookAccess', user.uid))),
+    safe(getDoc(doc(db, 'bookProgress', user.uid))),
+    safe(getDocs(query(collection(db, 'bookRequests'), where('uid', '==', user.uid))))
   ]);
-  access = acc.exists() || isAdminUser();
-  const pd = prog.exists() ? prog.data() : {};
+  access = (acc && acc.exists()) || isAdminUser();
+  const pd = prog && prog.exists() ? prog.data() : {};
   done = Array.isArray(pd.done) ? pd.done : [];
   chaptersDone = typeof pd.chapters === 'number' ? pd.chapters : 0;
-  requests = reqs.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+  requests = reqs ? reqs.docs.map((d) => Object.assign({ id: d.id }, d.data())) : [];
   if (access) {
     if (!done.includes('access')) done.unshift('access');
     buildParts(await loadChapters());
@@ -338,7 +342,10 @@ onAuthStateChanged(auth, async (u) => {
   }
   $('#who').textContent = isAdminUser() ? 'Admin' : (u.displayName || '');
   $('#hint').textContent = 'Tap the book to open it';
-  try { await loadUser(); } catch (e) { $('#hint').textContent = 'Could not load the book. Check your connection.'; }
+  try {
+    await loadUser();
+    $('#hint').textContent = loadErr ? 'Could not load your book details (' + (loadErr.code || 'network') + ').' : 'Tap the book to open it';
+  } catch (e) { $('#hint').textContent = 'Could not load the book (' + (e.code || 'network') + ').'; }
 });
 
 /* ---------- shelf ---------- */
