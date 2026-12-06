@@ -146,6 +146,66 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
 #contents .ct{font-size:15px}
 #contents .cs{font-size:9px}
 [hidden]{display:none !important}
+/* Contents: full-screen sheet that slides up */
+#contents{position:fixed !important;inset:0 !important;left:0 !important;right:0 !important;top:0 !important;z-index:60 !important;background:#1c0b11 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;max-width:none !important;margin:0 !important;padding:0 !important;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
+#contents.show{transform:none;opacity:1}
+.cthead{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px 16px;background:#1c0b11;border-bottom:1px solid rgba(201,169,110,.2)}
+.cthead span{font-family:Inter,system-ui,sans-serif;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#d2ac66}
+.cthead button{background:none;border:0;color:#a88f6e;font:12px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:6px 0}
+#clist{display:flex;flex-direction:column;padding:6px 22px 48px;max-width:640px;margin:0 auto;width:100%;box-sizing:border-box}
+#contents .citem{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid rgba(201,169,110,.14);padding:22px 0;text-align:left;color:#efe4cf;font:inherit;cursor:pointer;transition:background .25s ease}
+#contents .citem:disabled{cursor:default;opacity:.4}
+#contents .citem:not(:disabled):active{background:rgba(210,172,102,.06)}
+#contents .cn{font-family:Inter,system-ui,sans-serif;font-size:12px;letter-spacing:.14em;color:#8a6d43}
+#contents .ct{font-family:'Times New Roman',Tinos,'Liberation Serif',Times,serif;font-size:22px;line-height:1.25;color:#efe4cf}
+#contents .citem:not(:disabled) .ct{color:#fff6e4}
+#contents .cs{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a6d43;white-space:nowrap}
+#contents .cs.read{color:#d2ac66}
+/* Reading pages: dark burgundy ground, gold small capitals, cream Times-style text */
+.reader{background:#1c0b11 !important}
+.rtop{max-width:none;margin:0;padding:14px 18px 6px;font-family:'Times New Roman',Tinos,'Liberation Serif',Times,serif}
+.rtop button{font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a88f6e;padding:4px 0}
+#rTitle{color:#d2ac66;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.reader .paper{background:transparent !important;border:0 !important;box-shadow:none !important;padding:34px 26px 12px !important;max-width:640px;margin:0 auto;overflow:visible !important}
+.paper,.paper p,.paper h2,.lockmsg,#contents .ct{font-family:'Times New Roman',Tinos,'Liberation Serif',Times,serif}
+.paper .kicker{text-align:center;color:#d2ac66;font-size:12px;letter-spacing:.3em;margin:0 0 10px}
+.paper h2{text-align:center;color:#d2ac66;font-size:15px;letter-spacing:.3em;text-transform:uppercase;font-weight:400;margin:0 0 30px;line-height:1.4}
+.paper h2::after{content:"";display:block;width:56px;height:1px;background:#8a6d43;margin:14px auto 0}
+.paper p{font-size:18px;line-height:1.75;color:#efe4cf;margin:0 0 18px;text-align:left}
+.paper .orn{text-align:center;color:#8a6d43;letter-spacing:.2em;font-size:14px;margin:26px 0}
+.lockmsg{color:#a88f6e;font-size:17px;font-style:italic;text-align:center;padding:40px 10px}
+.access p{font-size:17px;color:#a88f6e;text-align:center}
+.access .money{color:#efe4cf;font-size:18px}
+.tiers{display:flex;justify-content:center;gap:28px;margin:18px 0 12px}
+.tier{background:none;border:0;border-bottom:1px solid #5b4630;border-radius:0;padding:6px 4px 8px;min-width:110px;align-items:center}
+.tier.on{border-bottom-color:#d2ac66;background:none}
+.tier .tn{font-family:Inter,system-ui,sans-serif;font-size:9px;letter-spacing:.2em;color:#a88f6e}
+.tier .tp{font-size:24px;color:#efe4cf}
+.paper label{font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a88f6e;display:block;margin:10px 0 0}
+.paper input{background:transparent;border:0;border-bottom:1px solid #5b4630;border-radius:0;color:#efe4cf;padding:8px 2px;width:100%;box-sizing:border-box;font-size:16px}
+.paper input::placeholder{color:#6f5a3c}
+.btn{background:#efe4cf;color:#1c0b11;border-radius:999px}
+.rnav{padding:0 14px 14px;max-width:640px}
+.rnav button{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.rnav button:not(.alt){background:#d2ac66;color:#1c0b11}
+.rnav button.alt{background:transparent;border:1px solid #5b4630;color:#d2ac66}
+#pageInfo{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8a6d43}
+/* Opening shelf: matches the home screen */
+body{background:#050a08 !important}
+.shelf{background:radial-gradient(120% 55% at 50% 0%, rgba(74,222,128,.16), transparent 62%),#050a08 !important;font-family:Inter,system-ui,sans-serif !important}
+.shelf .top a{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#9fd6b4}
+#who:not(:empty){border-color:rgba(74,222,128,.35);color:#9fd6b4;background:rgba(74,222,128,.08)}
+.shelf .info{text-align:center}
+.shelf .info .eyebrow{color:#4ade80;font-size:11px;letter-spacing:.24em;text-transform:uppercase;margin:0 0 10px}
+.shelf .info h1{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:28px;line-height:1.15;letter-spacing:-.01em;color:#f5f7f2;margin:0}
+.shelf .info .sub{font-family:Inter,system-ui,sans-serif;font-style:normal;color:#9fb8a8;font-size:15px;margin:10px 0 0}
+.shelf .info .by{color:#9fb8a8;font-size:14px;margin:6px 0 0}
+.shelf .info .by b{color:#f5f7f2;font-weight:600}
+.shelf .hint{display:inline-block;margin:16px 0 0;padding:7px 14px;border-radius:999px;background:rgba(74,222,128,.10);color:#86efac;font-size:12px;letter-spacing:.02em}
+.shelf .hint:empty{display:none}
+.openbtn{display:inline-block;margin:14px 0 0;padding:13px 28px;border:0;border-radius:999px;background:linear-gradient(#6ee7a0,#34d399);color:#04110a;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px -10px rgba(52,211,153,.6)}
+.openbtn:disabled{opacity:.6;cursor:default}
+.shelf .foot{color:#4d6558;font-size:11px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <main class="shelf">
@@ -172,6 +232,7 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
       <p class="sub">Some questions you keep to yourself.</p>
       <p class="by">by <b>Lament Mulundu</b></p>
       <p class="hint" id="hint">Loading…</p>
+      <button type="button" class="openbtn" id="openBtn">Open the book</button>
     </div>
   </div>
 
@@ -198,7 +259,7 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
     <p id="msg" role="status" aria-live="polite"></p>
   </div>
 
-  <nav id="contents" hidden aria-label="Contents"><div id="clist"></div></nav>
+  <nav id="contents" hidden aria-label="Contents"><div class="cthead"><span>Contents</span><button type="button" id="closeContents">Close</button></div><div id="clist"></div></nav>
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -249,6 +310,11 @@ function prep(p) {
 function minutesText(p) {
   const m = Math.max(1, Math.round(p.minSec / 60));
   return 'about ' + m + (m === 1 ? ' minute' : ' minutes');
+}
+function friendly(e) {
+  const c = (e && (e.code || e.message)) || '';
+  if (/permission/i.test(c)) return 'Permission denied. The book access rules still need to be published in Firestore.';
+  return 'Could not load the book. Check your connection and try again.';
 }
 function toast(t) {
   const n = $('#toast');
@@ -344,8 +410,8 @@ onAuthStateChanged(auth, async (u) => {
   $('#hint').textContent = 'Tap the book to open it';
   try {
     await loadUser();
-    $('#hint').textContent = loadErr ? 'Could not load your book details (' + (loadErr.code || 'network') + ').' : 'Tap the book to open it';
-  } catch (e) { $('#hint').textContent = 'Could not load the book (' + (e.code || 'network') + ').'; }
+    $('#hint').textContent = loadErr ? friendly(loadErr) : 'Tap the book to open it';
+  } catch (e) { $('#hint').textContent = friendly(e); }
 });
 
 /* ---------- shelf ---------- */
@@ -353,7 +419,13 @@ async function openBook() {
   const book = $('#book3d');
   if (book.classList.contains('open')) return;
   if (!user) { toast('Sign in to Lemba first, then come back.'); return; }
-  try { await loadUser(); } catch (e) { toast('Could not load the book. Try again.'); return; }
+  const hint = $('#hint');
+  const ob = $('#openBtn');
+  hint.textContent = 'Opening the book…';
+  ob.disabled = true;
+  try { await loadUser(); } catch (e) { hint.textContent = friendly(e); ob.disabled = false; return; }
+  if (loadErr) toast(friendly(loadErr));
+  ob.disabled = false;
   book.classList.add('still');
   setTimeout(() => book.classList.add('open'), 500);
   setTimeout(() => {
@@ -364,6 +436,7 @@ async function openBook() {
 }
 function closeBook() {
   $('#reader').hidden = true;
+  $('#contents').classList.remove('show');
   $('#contents').hidden = true;
   $('#book3d').classList.remove('open', 'still');
 }
@@ -373,7 +446,7 @@ function openPart(i) {
   cur = { part: i, page: 0 };
   const p = PARTS[i];
   if (unlocked(i) && !started[p.id]) started[p.id] = Date.now();
-  $('#contents').hidden = true;
+  setContents(false);
   render();
 }
 function lockedNote(text) {
@@ -530,6 +603,18 @@ async function finish() {
     showContents();
   }
 }
+// Contents slides up over the page and slides back down, instead of appearing as a small list.
+function setContents(on) {
+  const c = $('#contents');
+  if (on) {
+    c.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('show')));
+  } else {
+    c.classList.remove('show');
+    clearTimeout(setContents.t);
+    setContents.t = setTimeout(() => { c.hidden = true; }, 480);
+  }
+}
 function showContents() {
   const list = $('#clist');
   list.textContent = '';
@@ -545,20 +630,22 @@ function showContents() {
     else if (open && i === cur.part) status = 'Reading';
     else if (open) status = 'Open';
     const label = i === 0 ? 'Get access' : (p.title || p.label);
-    b.append(el('span', 'ct', label), el('span', 'cs ' + cls, status));
+    b.append(el('span', 'cn', String(i).padStart(2, '0')), el('span', 'ct', label), el('span', 'cs ' + cls, status));
     if (open) b.onclick = () => openPart(i);
     list.append(b);
   });
-  $('#contents').hidden = false;
+  setContents(true);
 }
 
 /* ---------- wiring ---------- */
 $('#coverBtn').addEventListener('click', openBook);
+$('#openBtn').addEventListener('click', openBook);
 $('#backShelf').addEventListener('click', closeBook);
 $('#prevBtn').addEventListener('click', () => go(-1));
 $('#nextBtn').addEventListener('click', () => go(1));
 $('#finishBtn').addEventListener('click', finish);
-$('#contentsBtn').addEventListener('click', () => { if ($('#contents').hidden) showContents(); else $('#contents').hidden = true; });
+$('#contentsBtn').addEventListener('click', () => { if ($('#contents').hidden) showContents(); else setContents(false); });
+$('#closeContents').addEventListener('click', () => setContents(false));
 let touchX = 0;
 $('#page').addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
 $('#page').addEventListener('touchend', (e) => {
