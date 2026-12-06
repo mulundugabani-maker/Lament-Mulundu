@@ -430,8 +430,11 @@ async function openBook() {
   setTimeout(() => book.classList.add('open'), 500);
   setTimeout(() => {
     $('#reader').hidden = false;
+    // Contents opens first. The page behind it is ready for when a part is chosen.
     const f = frontier();
-    openPart(f === -1 ? 0 : f);
+    cur = { part: f === -1 ? 0 : f, page: 0 };
+    render();
+    showContents();
   }, 1300);
 }
 function closeBook() {
