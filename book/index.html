@@ -123,7 +123,31 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .tier.on{border-color:#c9a96e;background:rgba(201,169,110,.08)}
 .tier .tn{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a89a86}
 .tier .tp{font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#e9dfcc}
+.paper,.paper p,.paper h2,.rtop,.lockmsg,#contents .ct{font-family:'EB Garamond',Georgia,serif}
+.reader .paper{height:auto !important;max-height:none !important;flex:none !important;overflow:visible !important;padding:20px 18px !important}
+.paper h2{font-size:24px;font-weight:500;margin:0 0 12px;color:#f1e7d3}
+.paper .kicker{font-size:9.5px;letter-spacing:.24em;margin-bottom:4px}
+.paper p{font-size:17px;line-height:1.62;margin:0 0 12px;color:#e6dccb}
+.paper .orn{font-size:13px;margin:16px 0}
+.lockmsg{font-style:italic;font-size:16px;padding:14px 6px;line-height:1.5}
+.access{font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.5}
+.access p{font-size:13px;color:#a89a86}
+.access .money{font-size:14px;color:#f1e7d3}
+.tiers{gap:8px;margin:10px 0 4px}
+.tier{padding:9px 10px;border-radius:12px}
+.tier .tn{font-size:9px}
+.tier .tp{font-size:16px}
+.paper label{font-family:Inter,system-ui,sans-serif;font-size:12px;color:#a89a86}
+.paper input{font-family:Inter,system-ui,sans-serif;font-size:14px;padding:9px 12px}
+.btn{font-size:14px;padding:11px 16px}
+.rtop{font-size:15px}
+.rtop button{font-size:14px}
+.rnav button{font-size:13px;padding:9px 16px}
+#contents .ct{font-size:15px}
+#contents .cs{font-size:9px}
+[hidden]{display:none !important}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <main class="shelf">
   <div class="top">
     <a href="../">← Lemba</a>
@@ -312,7 +336,7 @@ onAuthStateChanged(auth, async (u) => {
     $('#hint').textContent = 'Sign in to Lemba to open the book';
     return;
   }
-  $('#who').textContent = u.displayName || '';
+  $('#who').textContent = isAdminUser() ? 'Admin' : (u.displayName || '');
   $('#hint').textContent = 'Tap the book to open it';
   try { await loadUser(); } catch (e) { $('#hint').textContent = 'Could not load the book. Check your connection.'; }
 });
@@ -349,7 +373,9 @@ function lockedNote(text) {
   const page = $('#page');
   page.textContent = '';
   page.append(el('p', 'lockmsg', text));
-  ['#prevBtn', '#nextBtn', '#finishBtn'].forEach((s) => ($(s).hidden = true));
+  $('#finishBtn').hidden = true;
+  $('#prevBtn').disabled = false;
+  $('#nextBtn').disabled = false;
   $('#pageInfo').textContent = '';
 }
 function field(label, id, placeholder) {
@@ -413,10 +439,11 @@ function renderAccess() {
     box.append(f);
   }
   page.append(box);
-  $('#prevBtn').hidden = true;
+  $('#prevBtn').hidden = false;
+  $('#prevBtn').disabled = false;
   $('#finishBtn').hidden = true;
-  $('#nextBtn').hidden = !access;
-  $('#nextBtn').disabled = !access;
+  $('#nextBtn').hidden = false;
+  $('#nextBtn').disabled = false;
   $('#pageInfo').textContent = '';
 }
 function render() {
@@ -446,10 +473,17 @@ function render() {
   page.scrollTop = 0;
 }
 function go(d) {
-  if (cur.part === 0) { if (d > 0 && access) openPart(1); return; }
+  if (cur.part === 0) {
+    if (d < 0) { closeBook(); return; }
+    if (access) openPart(1); else toast('Your access opens once your payment is confirmed.');
+    return;
+  }
+  if (!access) { if (d > 0) toast('Your access opens once your payment is confirmed.'); else openPart(0); return; }
+  if (!unlocked(cur.part)) { if (d > 0) toast('This part opens when you finish the one before it.'); else openPart(cur.part - 1); return; }
   const p = PARTS[cur.part];
   const n = cur.page + d;
-  if (!access || !unlocked(cur.part) || n < 0 || n >= p.pages.length) return;
+  if (n < 0) { openPart(cur.part - 1); return; }
+  if (n >= p.pages.length) return;
   cur.page = n;
   render();
 }
