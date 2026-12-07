@@ -1018,14 +1018,16 @@ dialog.reader .rc .ib:focus:not(:focus-visible){outline:none}
 .bk-hero-c:active{transform:scale(.98)}
 .bk-hero-c img{display:block;width:100%;height:auto}
 /* book admin panel */
-.bkad{width:min(680px,96vw);max-height:90dvh;padding:0;border:1px solid rgba(217,178,107,.22);border-radius:22px;background:linear-gradient(180deg,#17130f,#0d0c0b);color:#f3efe6;overflow:hidden;box-shadow:0 40px 90px -30px #000}
+.bkad{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:linear-gradient(180deg,#17130f,#0d0c0b);color:#f3efe6;overflow:hidden}
+@media (min-width:700px){.bkad{width:min(680px,96vw);height:auto;max-height:90dvh;margin:auto;border:1px solid rgba(217,178,107,.22);border-radius:22px;box-shadow:0 40px 90px -30px #000}}
 .bkad::backdrop{background:rgba(5,4,3,.72);backdrop-filter:blur(4px)}
 .bkad[open]{animation:bkIn .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes bkIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-.bkad-h{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid rgba(217,178,107,.16)}
+.bkad-h{display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 18px;border-bottom:1px solid rgba(217,178,107,.16)}
 .bkad-h b{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:22px;letter-spacing:.01em}
 .bkad-x{background:rgba(255,255,255,.06);border:0;color:#f3efe6;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:14px}
-#bkAdminBody{padding:4px 20px 22px;overflow:auto;max-height:calc(90dvh - 70px);-webkit-overflow-scrolling:touch}
+#bkAdminBody{padding:4px 20px calc(22px + env(safe-area-inset-bottom,0px));overflow:auto;flex:1;min-height:0;max-height:calc(100dvh - 90px - env(safe-area-inset-top,0px));-webkit-overflow-scrolling:touch}
+.bkad[open]{display:flex;flex-direction:column}
 .bkad-h3{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#D9B26B;font-weight:600;margin:24px 0 10px}
 .bkad-m{font-size:13px;color:#a8a296;margin:8px 0;line-height:1.5}
 .bkad-err{font-size:13px;color:#ff9d8a;margin:8px 0;line-height:1.5}
@@ -2168,7 +2170,7 @@ initAuth();
   var PEND=false;
   /* quiet update: no message and no reload while someone is reading. The new version is applied when the app goes to the background, or next time it opens. */
   function fresh(){if(Date.now()-RL<600000)return false;RL=Date.now();PEND=true;return true}
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&PEND&&!document.querySelector('dialog[open]')){PEND=false;try{sessionStorage.setItem('lm:rl',String(Date.now()))}catch(e){}location.reload()}});
+  /* no forced reloads: opening the book or leaving the app never refreshes the page. New versions apply on the next normal open. */
   function sig(){return fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')||''):''}).catch(function(){return ''})}
   function chk(){if(!http)return;sig().then(function(s){if(!s)return;if(BASE===null){BASE=s;return}if(s!==BASE){if(fresh())BASE=s}})}
   function data(){var n=Date.now();if(n-last<60000)return;last=n;try{loadPosts()}catch(e){}try{if(user)refreshNotes()}catch(e){}}
