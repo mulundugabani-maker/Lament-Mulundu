@@ -27,10 +27,12 @@ self.addEventListener('fetch', e => {
   if (u.pathname.indexOf('/book/') > -1) {              // the book opens from the saved copy at once; a fresh copy is saved behind it
     e.respondWith((async () => {
       const cache = await caches.open(V);
+      try {
+        const res = await fetch(r, { cache: 'no-cache' });
+        if (res.ok) { cache.put(u.href, res.clone()); return res; }
+      } catch (err) { /* offline: use the saved copy below */ }
       const hit = await cache.match(u.href);
-      const net = fetch(r, { cache: 'no-cache' }).then(res => { if (res.ok) cache.put(u.href, res.clone()); return res; }).catch(() => null);
-      if (hit) { e.waitUntil(net); return hit; }
-      return (await net) || new Response('The book could not load. Check your connection.', { status: 503 });
+      return hit || new Response('The book could not load. Check your connection.', { status: 503 });
     })());
     return;
   }
