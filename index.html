@@ -1020,6 +1020,8 @@ dialog.reader .rc .ib:focus:not(:focus-visible){outline:none}
 /* book admin panel */
 .bkad{width:min(600px,94vw);max-height:88dvh;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:#141416;color:#f3efe6;overflow:hidden}
 .bkad::backdrop{background:rgba(0,0,0,.6)}
+.bkcard{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 6px;padding:16px;border-radius:16px;border:1px solid rgba(217,178,107,.55);background:rgba(217,178,107,.09)}
+.bkcard b{display:block;font-size:1.05rem}.bkcard small{display:block;font-size:.76rem;color:var(--grey)}
 .bkad-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
 .bkad-x{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}
 #bkAdminBody{padding:4px 16px 20px;overflow:auto;max-height:calc(88dvh - 52px)}
@@ -1036,6 +1038,7 @@ dialog.reader .rc .ib:focus:not(:focus-visible){outline:none}
 .bkad-form input,.bkad-form textarea{background:#0e0e10;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:9px 11px;color:#f3efe6;font:inherit;font-size:14px;width:100%}
 .bkad-form textarea{min-height:220px;resize:vertical}
 .bkad-form .chk{display:flex;align-items:center;gap:8px;color:#f3efe6;font-size:14px}
+.bkad-form .chk input{width:20px;height:20px;flex:none}
 </style>
 <style id="v12">
 /* ===== v12: gold-free liquid glass (iOS look) ===== */
@@ -1351,7 +1354,7 @@ try{var _n=localStorage.getItem('lm:nm');if(_n){var _s=document.getElementById('
 <dialog class="chat" id="chat" aria-label="Messages"><div class="chh"><button class="ib" type="button" id="chBack" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="cha" id="chAv"></span><span class="cht"><b id="chT">Messages</b><small id="chS"></small></span><button class="ib" type="button" id="chX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="chb" id="chBody"></div><form class="chf" id="chForm" hidden><textarea id="chText" rows="1" maxlength="1000" placeholder="Message…" aria-label="Message"></textarea><button class="btn primary" type="submit" aria-label="Send"></button></form></dialog>
 <dialog class="cfm" id="thx" aria-label="Thank you"><form method="dialog"><h3 id="thxH"></h3><p id="thxT"></p><div class="cfa" style="flex-direction:column"><button class="btn primary" type="button" id="thxBell">Open the bell \ud83d\udd14</button><button class="btn" type="button" id="thxApp">Get the app</button><button class="lnk" value="x" style="margin-top:2px">Maybe later</button></div></form></dialog>
 <dialog class="cfm" id="cfm" aria-label="Confirm"><form method="dialog"><p id="cfmT"></p><div class="cfa"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="ok" id="cfmOk">OK</button></div></form></dialog>
-<dialog class="auth" id="admin" aria-label="Admin dashboard"><div class="ahd"><button class="xb" type="button" data-aclose aria-label="Close">✕</button><b tabindex="-1" autofocus style="outline:none">Admin dashboard</b><button class="btn sm" id="adminRefresh" type="button">Refresh</button><button class="btn sm" id="bkAdminOpen" type="button">Book</button></div><div class="aw wide adm"><div id="adminPosts"></div><div id="adminBody"></div></div></dialog>
+<dialog class="auth" id="admin" aria-label="Admin dashboard"><div class="ahd"><button class="xb" type="button" data-aclose aria-label="Close">✕</button><b tabindex="-1" autofocus style="outline:none">Admin dashboard</b><button class="btn sm" id="adminRefresh" type="button">Refresh</button><button class="btn sm" id="bkAdminOpen" type="button">Book</button></div><div class="aw wide adm"><div class="bkcard"><div><b>Book chapters</b><small>Add or edit chapters and approve readers</small></div><button class="btn primary" type="button" id="bkCardOpen">Open</button></div><div id="adminPosts"></div><div id="adminBody"></div></div></dialog>
 <dialog class="auth" id="pedit" aria-label="Edit profile"><button class="aclose" type="button" data-aclose aria-label="Close">✕</button><div class="aw left"><h1>Edit profile</h1>
 <form id="pform" novalidate>
 <div class="pph"><div class="av" id="pAv"></div><div class="col"><button class="btn" type="button" id="pPick">Change photo</button><button class="lnk" type="button" id="pRm">Remove photo</button></div><input type="file" id="pFile" accept="image/*" hidden></div>
@@ -2409,7 +2412,32 @@ renderAccount=function(){_ra2.apply(this,arguments);
   if(!dlg||!box) return;
   function h(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
   function pad(n){return String(n).padStart(2,'0')}
-  document.getElementById('bkAdminOpen').addEventListener('click',function(){dlg.showModal();load()});
+  function openBk(){dlg.showModal();load()}
+  document.getElementById('bkAdminOpen').addEventListener('click',openBk);
+  document.getElementById('bkCardOpen').addEventListener('click',openBk);
+  /* read the text out of a Word (.docx) file, which is a zip holding word/document.xml */
+  function docxText(buf){
+    var v=new DataView(buf),e=buf.byteLength-22;
+    while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+    if(e<0) return Promise.reject(new Error('not a Word file'));
+    var n=v.getUint16(e+10,true),o=v.getUint32(e+16,true);
+    for(var i=0;i<n;i++){
+      var nl=v.getUint16(o+28,true),name=new TextDecoder().decode(new Uint8Array(buf,o+46,nl));
+      if(name==='word/document.xml'){
+        var method=v.getUint16(o+10,true),size=v.getUint32(o+20,true),lo=v.getUint32(o+42,true);
+        var data=new Uint8Array(buf,lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),size);
+        var xml=method===0?Promise.resolve(new TextDecoder().decode(data)):new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+        return xml.then(function(x){
+          var d=new DOMParser().parseFromString(x,'application/xml');
+          return Array.from(d.getElementsByTagName('w:p')).map(function(p){
+            return Array.from(p.getElementsByTagName('*')).map(function(t){return t.nodeName==='w:t'?t.textContent:(t.nodeName==='w:tab'||t.nodeName==='w:br')?' ':''}).join('').trim();
+          }).filter(Boolean).join('\n\n');
+        });
+      }
+      o+=46+nl+v.getUint16(o+30,true)+v.getUint16(o+32,true);
+    }
+    return Promise.reject(new Error('not a Word file'));
+  }
   document.getElementById('bkAdminClose').addEventListener('click',function(){dlg.close()});
   function load(){
     box.textContent='';box.append(h('p','bkad-m','Loading…'));
@@ -2423,6 +2451,7 @@ renderAccount=function(){_ra2.apply(this,arguments);
   function render(f,reqs,chs){
     box.textContent='';
     var msg=h('p','bkad-m','');
+    var chBox=h('div',''); box.append(chBox);
     box.append(h('h3','bkad-h3','Access requests (pending)'));
     if(!reqs.docs.length) box.append(h('p','bkad-m','No pending requests.'));
     reqs.docs.forEach(function(d){
@@ -2440,43 +2469,55 @@ renderAccount=function(){_ra2.apply(this,arguments);
       row.append(ok,no); box.append(row);
     });
     box.append(msg);
-    box.append(h('h3','bkad-h3','Chapters'));
+    chBox.append(h('h3','bkad-h3','Chapters'));
     var list=chs.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){return (a.order||0)-(b.order||0)});
-    if(!list.length) box.append(h('p','bkad-m','No chapters yet.'));
+    if(!list.length) chBox.append(h('p','bkad-m','No chapters yet.'));
     list.forEach(function(c){
       var row=h('div','bkad-row');
       row.append(h('b','',(c.label||'Chapter')+(c.title?' · '+c.title:'')), h('span','bkad-s',(c.published?'Published':'Draft')+' · order '+(c.order||'')));
       var ed=h('button','bkad-btn','Edit'); ed.type='button';
       ed.onclick=function(){form(c)};
-      row.append(ed); box.append(row);
+      row.append(ed); chBox.append(row);
     });
-    var nw=h('button','bkad-btn primary','New chapter'); nw.type='button'; nw.style.marginTop='10px';
-    nw.onclick=function(){form(null)}; box.append(nw);
-    var fwrap=h('div',''); box.append(fwrap);
+    var nw=h('button','bkad-btn primary','Add a chapter'); nw.type='button'; nw.style.marginTop='10px';
+    nw.onclick=function(){form(null)}; chBox.append(nw);
+    var fwrap=h('div',''); chBox.append(fwrap);
     function form(c){
       fwrap.textContent='';
       var fm=h('div','bkad-form');
-      var lo=h('label','',"Order (1 = first chapter)"), num=h('input'); num.type='number'; num.min='1'; num.value=c?(c.order||''):(list.length+1); lo.append(num);
+      var lo=h('label','',"Order (1 = first chapter)"), num=h('input'); num.type='number'; num.min='1'; num.value=c?(c.order||''):(list.length?(list[list.length-1].order||list.length)+1:1); lo.append(num);
       var ll=h('label','','Label (e.g. Chapter Nine)'), label=h('input'); label.type='text'; label.value=c?(c.label||''):''; ll.append(label);
       var lt=h('label','','Title'), title=h('input'); title.type='text'; title.value=c?(c.title||''):''; lt.append(title);
-      var lb=h('label','','Text (leave a blank line between paragraphs)'), body=h('textarea'); body.value=c?(c.paras||[]).join('\n\n'):''; lb.append(body);
+      var lb=h('label','','Chapter text (type, paste, or upload above. * * * on its own line makes a scene break)'), body=h('textarea'); body.value=c?(c.paras||[]).join('\n\n'):''; lb.append(body);
       var lp=h('label','chk'), pub=h('input'); pub.type='checkbox'; pub.checked=c?!!c.published:false; lp.append(pub, h('span','','Published (readers can see it)'));
       var save=h('button','bkad-btn primary','Save chapter'); save.type='button';
       var m2=h('p','bkad-m','');
+      var lf=h('label','','Upload a chapter file (Word .docx or .txt)'), file=h('input'); file.type='file';
+      file.accept='.docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document'; lf.append(file);
+      file.onchange=function(){
+        var f1=file.files&&file.files[0]; if(!f1) return;
+        m2.textContent='Reading the file…';
+        (/\.docx$/i.test(f1.name)?f1.arrayBuffer().then(docxText):f1.text()).then(function(t){
+          if(!t.trim()) throw new Error('empty');
+          body.value=t.replace(/\r/g,'').trim();
+          m2.textContent='File added. Check the text below, fill in the title, then tap Save chapter.';
+        }).catch(function(){m2.textContent='Could not read that file. Use a .docx or .txt file, or paste the text.'});
+      };
       save.onclick=function(){
         var order=parseInt(num.value,10);
-        var paras=body.value.split(/\n\s*\n/).map(function(x){return x.trim()}).filter(Boolean);
+        var paras=body.value.split(/\n\s*\n/.test(body.value.trim())?/\n\s*\n/:/\n/).map(function(x){return x.trim()}).filter(Boolean);
         if(!order||order<1){m2.textContent='Please enter an order number.';return}
         if(!paras.length){m2.textContent='Please add the chapter text.';return}
         var id='ch-'+pad(order), prev=c&&c.id;
         var data={order:order,label:label.value.trim()||('Chapter '+order),title:title.value.trim(),paras:paras,published:pub.checked,upd:Date.now()};
+        if(list.some(function(x){return x.id===id&&x.id!==prev})&&!window.confirm('Chapter '+order+' already exists. Replace it?'))return;
         save.disabled=true; m2.textContent='Saving…';
         f.m.setDoc(f.m.doc(f.db,'book',id),data)
           .then(function(){ if(prev&&prev!==id) return f.m.deleteDoc(f.m.doc(f.db,'book',prev)); })
           .then(function(){ load(); })
-          .catch(function(){ save.disabled=false; m2.textContent='Could not save. Try again.'});
+          .catch(function(e){ save.disabled=false; m2.textContent=/permission/i.test((e&&(e.code||e.message))||'')?'Firebase refused this save. The Firestore rules need to let your admin account write to the book.':'Could not save. Try again.'});
       };
-      fm.append(lo,ll,lt,lb,lp,save,m2); fwrap.append(fm);
+      fm.append(lo,ll,lt,lf,lb,lp,save,m2); fwrap.append(fm);
       fm.scrollIntoView({block:'nearest'});
     }
   }
