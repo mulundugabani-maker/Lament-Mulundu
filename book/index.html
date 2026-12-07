@@ -146,6 +146,16 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
 #contents .ct{font-size:15px}
 #contents .cs{font-size:9px}
 [hidden]{display:none !important}
+/* Dedication page */
+.paper .ded{text-align:center;padding-top:56px}
+.paper .dedk{text-align:center;font-size:13px;letter-spacing:.42em;text-transform:uppercase;color:#d2ac66;margin:0 0 16px}
+.paper .dedrule{display:block;width:56px;height:1px;background:#8a6d43;margin:0 auto 30px}
+.paper h2.dedn{font-size:40px;font-weight:700;letter-spacing:.005em;text-transform:none;color:#d2ac66;line-height:1.2;margin:0 0 34px}
+.paper h2.dedn::after{content:none}
+.paper .dedb{text-align:center;font-size:21px;line-height:1.7;color:#efe4cf;white-space:pre-line;margin:0 0 44px}
+.paper .dedc{text-align:center;font-size:19px;font-style:italic;color:#efe4cf;margin:0}
+/* Back cover: whole, fitted, not cropped */
+.paper .backimg{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 210px);object-fit:contain}
 /* Contents: full-screen sheet that slides up */
 #contents{position:fixed !important;inset:0 !important;left:0 !important;right:0 !important;top:0 !important;z-index:60 !important;background:#1c0b11 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;max-width:none !important;margin:0 !important;padding:0 !important;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
 #contents.show{transform:none;opacity:1}
@@ -304,7 +314,7 @@ function paginate(paras) {
 function prep(p) {
   p.words = p.paras.join(' ').split(/\s+/).filter(Boolean).length;
   p.minSec = Math.max(10, Math.round(p.words / WPM * 60));
-  p.pages = paginate(p.paras);
+  p.pages = (p.id === 'ded' || p.id === 'back') ? [p.paras] : paginate(p.paras);
   return p;
 }
 function minutesText(p) {
@@ -331,6 +341,7 @@ let requests = [];
 let chaptersDone = 0;
 let tier = 'early';
 let loadErr = null;
+let loaded = false;
 let PARTS = [];
 let cur = { part: 0, page: 0 };
 const started = {};
@@ -419,23 +430,19 @@ async function openBook() {
   const book = $('#book3d');
   if (book.classList.contains('open')) return;
   if (!user) { toast('Sign in to Lemba first, then come back.'); return; }
-  const hint = $('#hint');
-  const ob = $('#openBtn');
-  hint.textContent = 'Opening the book…';
-  ob.disabled = true;
-  try { await loadUser(); } catch (e) { hint.textContent = friendly(e); ob.disabled = false; return; }
-  if (loadErr) toast(friendly(loadErr));
-  ob.disabled = false;
+  // The book opens straight away. Your details load in the background and the contents fill in when ready.
   book.classList.add('still');
   setTimeout(() => book.classList.add('open'), 500);
   setTimeout(() => {
     $('#reader').hidden = false;
-    // Contents opens first. The page behind it is ready for when a part is chosen.
-    const f = frontier();
-    cur = { part: f === -1 ? 0 : f, page: 0 };
+    cur = { part: 0, page: 0 };
     render();
     showContents();
   }, 1300);
+  try { await loadUser(); } catch (e) { loadErr = e; }
+  loaded = true;
+  if (loadErr) toast(friendly(loadErr));
+  if (!$('#contents').hidden) showContents();
 }
 function closeBook() {
   $('#reader').hidden = true;
@@ -529,6 +536,21 @@ function renderAccess() {
   $('#nextBtn').disabled = false;
   $('#pageInfo').textContent = '';
 }
+function renderDedication(page, p) {
+  const first = (p.paras[0] || '').split('\n');
+  const name = (first[0] || '').replace(/^For\s+/i, '').replace(/,\s*$/, '');
+  const body = first.slice(1).join('\n');
+  const wrap = el('div', 'ded');
+  wrap.append(el('p', 'dedk', 'Dedicated to'), el('span', 'dedrule'), el('h2', 'dedn', name), el('p', 'dedb', body), el('p', 'dedc', p.paras[1] || ''));
+  page.append(wrap);
+}
+// The back cover is shown whole, fitted to the screen, never cropped.
+function renderBackCover(page) {
+  const img = el('img', 'backimg');
+  img.src = 'back.jpg';
+  img.alt = 'Back cover of The Burden of Being Created';
+  page.append(img);
+}
 function render() {
   const p = PARTS[cur.part];
   $('#rTitle').textContent = p.title || p.label;
@@ -539,15 +561,21 @@ function render() {
   if (!unlocked(cur.part)) { lockedNote('This part opens when you finish the one before it.'); return; }
   const page = $('#page');
   page.textContent = '';
-  if (cur.page === 0) {
-    if (p.title && p.label) { page.append(el('p', 'kicker', p.label)); page.append(el('h2', '', p.title)); }
-    else page.append(el('h2', '', p.title || p.label));
+  if (p.id === 'ded') {
+    renderDedication(page, p);
+  } else if (p.id === 'back') {
+    renderBackCover(page);
+  } else {
+    if (cur.page === 0) {
+      if (p.title && p.label) { page.append(el('p', 'kicker', p.label)); page.append(el('h2', '', p.title)); }
+      else page.append(el('h2', '', p.title || p.label));
+    }
+    if (!p.paras.length) page.append(el('p', 'lockmsg', 'This part is being prepared. Check back soon.'));
+    p.pages[cur.page].forEach((t) => {
+      if (t === '* * *') page.append(el('div', 'orn', '✦  ✦  ✦'));
+      else page.append(el('p', '', t));
+    });
   }
-  if (!p.paras.length) page.append(el('p', 'lockmsg', 'This part is being prepared. Check back soon.'));
-  p.pages[cur.page].forEach((t) => {
-    if (t === '* * *') page.append(el('div', 'orn', '✦  ✦  ✦'));
-    else page.append(el('p', '', t));
-  });
   const last = cur.page === p.pages.length - 1;
   $('#pageInfo').textContent = 'Page ' + (cur.page + 1) + ' of ' + p.pages.length;
   $('#prevBtn').disabled = cur.page === 0;
@@ -574,7 +602,7 @@ async function finish() {
   const i = cur.part;
   const p = PARTS[i];
   const spent = (Date.now() - (started[p.id] || Date.now())) / 1000;
-  if (spent < p.minSec) {
+  if (!isAdminUser() && spent < p.minSec) {
     $('#msg').textContent = 'Finish reading 🥲 This part takes ' + minutesText(p) + ' to read properly. Take your time and try again.';
     return;
   }
@@ -622,12 +650,12 @@ function showContents() {
   const list = $('#clist');
   list.textContent = '';
   PARTS.forEach((p, i) => {
-    const isDone = finished(i);
-    const open = unlocked(i);
+    const isDone = loaded && finished(i);
+    const open = loaded && unlocked(i);
     const b = el('button', 'citem');
     b.type = 'button';
     b.disabled = !open;
-    let status = 'Locked';
+    let status = loaded ? 'Locked' : 'Checking';
     let cls = '';
     if (isDone) { status = 'Read'; cls = 'read'; }
     else if (open && i === cur.part) status = 'Reading';
