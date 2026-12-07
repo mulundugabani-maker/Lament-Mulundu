@@ -24,7 +24,8 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin) return;              // Firebase, fonts etc. go straight to the network
   if (u.pathname.indexOf('/audio/') > -1) return;        // music files: let the browser stream and cache them
   if (u.pathname.indexOf('/downloads/') > -1) return;    // the app file: never saved by the service worker
-  if (u.pathname.indexOf('/book/') > -1) {              // the book opens from the saved copy at once; a fresh copy is saved behind it
+  if (u.pathname.indexOf('/book/') > -1 && r.mode === 'navigate') return; // the book page itself goes straight to the internet, like any normal page
+  if (u.pathname.indexOf('/book/') > -1) {              // book pictures: fresh from the internet, saved copy only when offline
     e.respondWith((async () => {
       const cache = await caches.open(V);
       try {
