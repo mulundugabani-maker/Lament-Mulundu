@@ -12,7 +12,7 @@
 :root{
   --bg:#0f0d10; --fg:#F6E7CF; --muted:#BDB09C; --accent:#D9B26B;
   --burg:#1c0b11; --card:#17121a; --line:rgba(217,178,107,.26);
-  --w:min(90vw, 460px, calc((100dvh - 230px) / 1.5)); --h:calc(var(--w) * 1.5); --d:24px;
+  --h:min(340px,46dvh); --w:calc(var(--h) * 0.66); --d:12px;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -28,7 +28,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,s
 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;min-height:0}
 @media(min-width:760px){.stage{flex-direction:row;gap:64px;text-align:left}}
 
-.scene{position:relative;width:var(--w);height:var(--h);perspective:2600px;flex:none}
+.scene{position:relative;width:var(--w);height:var(--h);perspective:1800px;flex:none}
 .scene::after{content:"";position:absolute;left:6%;right:6%;bottom:-16px;height:22px;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(3px);z-index:-1}
 .tapbtn{all:unset;display:block;width:100%;height:100%;cursor:pointer}
 .tapbtn:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
@@ -200,53 +200,6 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .rnav button:not(.alt){background:#d2ac66;color:#1c0b11}
 .rnav button.alt{background:transparent;border:1px solid #5b4630;color:#d2ac66}
 #pageInfo{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8a6d43}
-/* Reading layout: full width, justified, one screen per page */
-.reader{padding-left:env(safe-area-inset-left,0px) !important;padding-right:env(safe-area-inset-right,0px) !important}
-.rtop{justify-content:center;width:100%;max-width:640px;margin:0 auto;padding:6px 20px 0;min-height:30px;flex:none}
-#rTitle{white-space:normal;line-height:1.5}
-.reader .paper{flex:1 1 0 !important;min-height:0 !important;width:100%;overflow-y:auto !important;padding:16px 20px 4px !important}
-.paper h2{margin-bottom:22px}
-.paper p{font-size:clamp(18px,4.7vw,20px);line-height:1.66;margin:0 0 14px;text-align:justify;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
-.paper p.cut{text-align-last:justify}
-.paper .lockmsg,.paper .access p{text-align:center;-webkit-hyphens:manual;hyphens:manual}
-.paper .dedk,.paper .dedb,.paper .dedc{text-align:center}
-.rnav{flex:none;width:100%;padding:0 16px;margin:10px auto 0;display:grid;grid-template-columns:1fr auto 1fr}
-.rnav #prevBtn{justify-self:start}
-.rnav #nextBtn,.rnav #finishBtn{justify-self:end;grid-column:3;grid-row:1}
-.rnav .finish{width:auto;padding:11px 16px;white-space:nowrap}
-.rnav #pageInfo{grid-column:2;grid-row:1;background:none;border:0;padding:10px 4px;color:#a88f6e;font-size:10px;font-weight:500;white-space:nowrap}
-.finishRow{flex:none;margin:0 auto;padding:0 20px}
-#msg{margin:8px 0 0;min-height:0;text-align:center}
-#msg:empty{display:none}
-/* About the author */
-.author{text-align:center}
-.author img{display:block;width:min(40vw,24dvh,190px);aspect-ratio:223/290;object-fit:cover;margin:0 auto 12px;border:1px solid #8a6d43;padding:5px;border-radius:4px}
-.paper .author .an{text-align:center;font-size:25px;color:#f6e7cf;margin:0 0 12px;line-height:1.25}
-.author p:not(.an):not(.af){font-size:clamp(18px,4.7vw,20px);line-height:1.58}
-.paper .author h2{margin-bottom:16px}
-.paper .author .af{text-align:center;font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a88f6e;border-top:1px solid #5b4630;padding-top:12px;margin:14px 0 4px;-webkit-hyphens:manual;hyphens:manual}
-@media (max-width:389px){.rnav{padding:0 10px;gap:6px}.rnav button,.rnav .finish{padding-left:11px;padding-right:11px;letter-spacing:.05em;font-size:11px}.rnav #pageInfo{font-size:9px;letter-spacing:.06em;padding-left:0;padding-right:0}}
-@media (max-height:700px){.reader .author img{width:104px;margin-bottom:8px}.paper .author h2{margin-bottom:10px}.paper .author p:not(.an):not(.af){font-size:17px;line-height:1.5}}
-/* Notice: a slim line at the top, clear of the text and buttons */
-.toast{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;width:max-content;max-width:calc(100vw - 32px);padding:7px 16px;background:#2a1119;color:#e9c988;border:1px solid rgba(210,172,102,.45);font:500 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 8px 24px -10px #000;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-8px);transition:opacity .3s,transform .3s,visibility .3s}
-.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.rnav #pageInfo{font-size:20px;padding:8px 14px}
-/* Front sections: everything on one screen */
-.reader .paper.fit p:not([class]),.reader .paper.fit .author p:not(.an):not(.af){font-size:var(--fs,18px);line-height:1.55;margin-bottom:.7em}
-.reader .paper.fit h2:not(.dedn){margin-bottom:16px}
-/* Larger titles */
-.reader .paper h2:not(.dedn){font-size:clamp(22px,6.2vw,28px);letter-spacing:.08em;line-height:1.3;text-wrap:balance}
-.reader .paper .kicker{font-size:15px}
-.reader .paper .dedk{font-size:18px;letter-spacing:.3em}
-.cthead span{font-size:18px}
-/* Opening shelf: just the book, its title and the button */
-.shelf{grid-template-rows:auto 1fr !important}
-#who{display:none}
-.shelf .top a{font-size:24px !important;padding:2px 8px 2px 0}
-.shelf .stage{gap:26px}
-.shelf .info h1{font-size:clamp(28px,8vw,36px) !important}
-.shelf .hint{font-size:13px}
-@media(min-width:760px){.stage{--w:min(40vw, 460px, calc((100dvh - 140px) / 1.5))}.stage .scene,.stage .face{width:var(--w);height:calc(var(--w) * 1.5)}}
 /* Opening shelf: matches the home screen */
 body{background:#050a08 !important}
 .shelf{background:radial-gradient(120% 55% at 50% 0%, rgba(74,222,128,.16), transparent 62%),#050a08 !important;font-family:Inter,system-ui,sans-serif !important}
@@ -260,15 +213,44 @@ body{background:#050a08 !important}
 .shelf .info .by b{color:#f5f7f2;font-weight:600}
 .shelf .hint{display:inline-block;margin:16px 0 0;padding:7px 14px;border-radius:999px;background:rgba(74,222,128,.10);color:#86efac;font-size:12px;letter-spacing:.02em}
 .shelf .hint:empty{display:none}
-.shelf .hint{display:table;margin:14px auto 0}
 .openbtn{display:inline-block;margin:14px 0 0;padding:13px 28px;border:0;border-radius:999px;background:linear-gradient(#6ee7a0,#34d399);color:#04110a;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px -10px rgba(52,211,153,.6)}
 .openbtn:disabled{opacity:.6;cursor:default}
 .shelf .foot{color:#4d6558;font-size:11px}
+/* Reading view: one long scroll, progress bar, themes and text size, like the pieces */
+.reader{--rbg:#1c0b11;--rtx:#efe4cf;--racc:#d2ac66;--rmut:#a88f6e;--rrule:#8a6d43;--fs:19px;position:fixed !important;inset:0 !important;display:block !important;overflow-y:auto !important;background:var(--rbg) !important;color:var(--rtx);-webkit-overflow-scrolling:touch}
+.reader.sepia{--rbg:#f3ead3;--rtx:#3a2e20;--racc:#8a5a2b;--rmut:#7a6a55;--rrule:#b59a6e}
+.reader.light{--rbg:#fbfaf6;--rtx:#1d1b18;--racc:#7a5c2e;--rmut:#7d776d;--rrule:#c9bfae}
+.pbar{position:fixed;left:0;right:0;top:0;height:3px;background:#4ade80;transform-origin:0 50%;transform:scaleX(0);z-index:80;transition:transform .12s linear}
+.rtop{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px;background:var(--rbg);max-width:none !important;margin:0 !important}
+.rtop>button{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1px solid rgba(127,127,127,.3);background:transparent;color:var(--rtx);cursor:pointer;display:grid;place-items:center;font:600 13px Inter,system-ui,sans-serif;padding:0}
+.rbook{flex:1;min-width:0;text-align:center;font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--rmut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aapanel{position:sticky;top:68px;z-index:29;width:min(340px,calc(100% - 32px));margin:0 auto;padding:14px 16px;border-radius:18px;background:var(--rbg);border:1px solid rgba(127,127,127,.25);box-shadow:0 18px 40px -18px rgba(0,0,0,.6);display:grid;gap:14px;font-family:Inter,system-ui,sans-serif}
+.aarow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--rtx)}
+.aarow .sz{display:flex;gap:8px}
+.aarow .sz button{width:42px;height:34px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:transparent;color:var(--rtx);cursor:pointer;font:600 13px Inter,system-ui,sans-serif}
+.themes{display:flex;gap:10px}
+.sw{flex:1;height:42px;border-radius:12px;border:2px solid transparent;cursor:pointer;font:500 12px Inter,system-ui,sans-serif}
+.sw.on{border-color:#d2ac66}
+.sw-d{background:#1c0b11;color:#efe4cf}.sw-s{background:#f3ead3;color:#3a2e20}.sw-l{background:#fbfaf6;color:#1d1b18;border-color:#d8d0bf}
+.sw.on.sw-l{border-color:#8a5a2b}
+.paper{max-width:640px;margin:0 auto;padding:26px 22px 8px !important;background:transparent !important;border:0 !important;box-shadow:none !important;overflow:visible !important}
+.paper h2{color:var(--racc)}
+.paper .kicker{color:var(--racc)}
+.paper p{font-size:var(--fs);line-height:1.75;color:var(--rtx);text-align:justify;hyphens:auto;-webkit-hyphens:auto;margin:0 0 16px}
+.paper p.lead::first-letter{float:left;font-family:'Times New Roman',Tinos,'Liberation Serif',Times,serif;font-size:4.1em;line-height:.8;padding:6px 10px 0 0;color:var(--racc)}
+.paper .orn{color:var(--rrule)}
+.paper .lockmsg{color:var(--rmut)}
+.finishRow{max-width:640px;margin:0 auto;padding:18px 22px 56px;text-align:center;display:grid;gap:14px;justify-items:center}
+.finishRow .finish{background:var(--racc);color:var(--rbg);border:0;border-radius:999px;padding:12px 26px;font:600 13px Inter,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
+.finishRow .nextPart{background:transparent;color:var(--racc);border:1px solid var(--rrule);border-radius:999px;padding:11px 22px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;max-width:100%}
+.finishRow #msg{color:var(--rmut);font-size:13px;margin:0;line-height:1.5}
+.tog{border:1px solid rgba(127,127,127,.35);background:transparent;color:var(--rtx);border-radius:999px;padding:6px 16px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.tog.on{background:var(--racc);color:var(--rbg);border-color:transparent}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <main class="shelf">
   <div class="top">
-    <a href="../" aria-label="Back to Lemba">←</a>
+    <a href="../">← Lemba</a>
     <span id="who"></span>
   </div>
 
@@ -285,32 +267,40 @@ body{background:#050a08 !important}
     </div>
 
     <div class="info">
+      <p class="eyebrow">A coming-of-age novel</p>
       <h1>The Burden of Being Created</h1>
-      <p class="hint" id="hint"></p>
+      <p class="sub">Some questions you keep to yourself.</p>
+      <p class="by">by <b>Lament Mulundu</b></p>
+      <p class="hint" id="hint">Loading…</p>
       <button type="button" class="openbtn" id="openBtn">Open the book</button>
     </div>
   </div>
 
+  <div class="foot">© 2026 Lament Mulundu</div>
 </main>
 
 <section class="reader" id="reader" hidden aria-label="The Burden of Being Created">
+  <div class="pbar" id="pbar"></div>
   <div class="rtop">
-    <span id="rTitle"></span>
+    <button type="button" id="backShelf" aria-label="Close">✕</button>
+    <span class="rbook">The Burden of Being Created</span>
+    <button type="button" id="aaBtn" aria-label="Text size and theme">Aa</button>
   </div>
-
+  <div class="aapanel" id="aaPanel" hidden>
+    <div class="aarow"><span>Text size</span><span class="sz"><button type="button" id="szDn" aria-label="Smaller text">A−</button><button type="button" id="szUp" aria-label="Larger text">A+</button></span></div>
+    <div class="aarow"><span>Harmony</span><button type="button" id="harmBtn" class="tog" aria-pressed="false">Off</button></div>
+    <div class="themes">
+      <button type="button" class="sw sw-d" data-theme="dark">Dark</button>
+      <button type="button" class="sw sw-s" data-theme="sepia">Sepia</button>
+      <button type="button" class="sw sw-l" data-theme="light">Light</button>
+    </div>
+  </div>
   <article class="paper" id="page"></article>
-
-  <div class="rnav">
-    <button type="button" id="prevBtn" class="alt">Previous</button>
-    <button type="button" id="pageInfo" aria-label="Open contents"></button>
-    <button type="button" id="nextBtn">Next</button>
-    <button type="button" class="finish" id="finishBtn" hidden>Finish reading</button>
-  </div>
-
   <div class="finishRow">
+    <button type="button" class="finish" id="finishBtn" hidden>Finish reading</button>
     <p id="msg" role="status" aria-live="polite"></p>
+    <button type="button" class="nextPart" id="nextPartBtn" hidden>Next</button>
   </div>
-
   <nav id="contents" hidden aria-label="Contents"><div class="cthead"><span>Contents</span><button type="button" id="closeContents">Close</button></div><div id="clist"></div></nav>
 </section>
 
@@ -331,7 +321,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 // Front matter is fixed in this page. Chapters come from the database.
-const FRONT = [{"id": "about", "label": "About the book", "title": "", "paras": ["A coming-of-age Christian existential story following Lubuto, a young student navigating friendship, love, faith, mortality, and the difficult questions surrounding human existence. It explores the intersection of youthful innocence, spiritual awakening, and the search for truth.", "Set in a boarding school where obedience is rewarded and questions are quietly discouraged, this is a story about growing up between what you are told to believe and what you begin to wonder. Honest, tender and at times funny, it asks what we owe the people who made us, and what it costs to find out who we are."]}, {"id": "back", "label": "About the author", "title": "About the author", "paras": ["Mr. Lament Mulundu is a young Zambian writer and a student at the Copperbelt University, where he is studying for a Bachelor of Science in Marketing. He also works in IT support through LM Services and shares his writing on his own online platform, Lament·Mulundu.", "The Burden of Being Created is his novel about the questions young people carry quietly."]}, {"id": "ack", "label": "Acknowledgements", "title": "", "paras": ["No book is written alone. I am grateful to the people who walked with me through the years this story draws from, and to the teachers who shaped the person who wrote it.", "To my friends: Emmanuel Mumembe, Kasongo Nkumbula, Darius Chingangu, Inonge Mukuni, Bupe Mwale, Nawa Nang'omba, Joseph Mukuwa, Gift Kasasi, Ackim Muuka, Mestina Banda, Michelo Simbwalanga, Joseph Kameya, John Banda, Patrick Chomba, Cleopatra Mwaba and James Ngandwe. You laughed with me, argued with me and made me braver than I was. Some of you may recognise yourselves in these pages. I hope you will forgive me for borrowing a little of your voices.", "To Mr Mutenguna, my former History teacher and Deputy Headteacher at Makoye Secondary School, who left us in 2026. May his soul rest in peace.", "To Mr Chisenga, my former Literature teacher and Head of Department in the English and Languages department at Makoye Secondary School. You saw something in me before I could name it, and you encouraged me to take the written word seriously. You helped shape the writer I am today, and I am deeply grateful."]}, {"id": "ded", "label": "Dedication", "title": "", "paras": ["For Janet Magwalayi,\nmy classmate, the most cheerful and the most intelligent friend I have ever known,\ntaken from us in 2011.", "Some people stay with us in everything we write."]}, {"id": "note", "label": "Note", "title": "A note before you begin", "paras": ["This book began with a question I could not say out loud: what do you do with the parts of yourself that you were never invited to show? Growing up, I learned that some feelings were easier to hold in than to explain, and that a quiet child was often a safe child. I carried my questions for a long time, not because I had no courage, but because I did not know where to put them down.", "The Burden of Being Created is the story of Lubuto, a boy who does everything he is asked and still feels the weight of what he cannot say. He loves the people around him, even when he is afraid of them. He wants to believe, even when he is not sure what he believes. I wrote him for everyone who has ever sat in a crowded room and felt completely alone.", "So I ask you to read gently. You do not have to agree with Lubuto, and you do not have to be finished with your own questions. If something in these pages reaches you, I hope it reminds you that the things we hold quietly are still ours to speak, when we are ready. Thank you for being here."]}];
+const FRONT = [{"id": "about", "label": "About the book", "title": "The Burden of Being Created", "paras": ["Some questions you keep to yourself.", "A novel by Lament Mulundu. Fiction · Literary · Coming of age.", "A coming-of-age Christian existential story following Lubuto, a young student navigating friendship, love, faith, mortality, and the difficult questions surrounding human existence. It explores the intersection of youthful innocence, spiritual awakening, and the search for truth."]}, {"id": "back", "label": "Back cover", "title": "About the author", "paras": ["Set in a boarding school where obedience is rewarded and questions are quietly discouraged, this is a story about growing up between what you are told to believe and what you begin to wonder. Honest, tender and at times funny, it asks what we owe the people who made us, and what it costs to find out who we are.", "Mr. Lament Mulundu is a young Zambian writer and a student at the Copperbelt University, where he is studying for a Bachelor of Science in Marketing. He also works in IT support through LM Services and shares his writing on his own online platform, Lament·Mulundu.", "The Burden of Being Created is his novel about the questions young people carry quietly.", "LAMENT·MULUNDU · mulundugabani-maker.github.io/Lament-Mulundu"]}, {"id": "ack", "label": "Acknowledgements", "title": "", "paras": ["No book is written alone. I am grateful to the people who walked with me through the years this story draws from, and to the teachers who shaped the person who wrote it.", "To my friends: Emmanuel Mumembe, Kasongo Nkumbula, Darius Chingangu, Inonge Mukuni, Bupe Mwale, Nawa Nang'omba, Joseph Mukuwa, Gift Kasasi, Ackim Muuka, Mestina Banda, Michelo Simbwalanga, Joseph Kameya, John Banda, Patrick Chomba, Cleopatra Mwaba and James Ngandwe. You laughed with me, argued with me and made me braver than I was. Some of you may recognise yourselves in these pages. I hope you will forgive me for borrowing a little of your voices.", "To Mr Mutenguna, my former History teacher and Deputy Headteacher at Makoye Secondary School, who left us in 2026. May his soul rest in peace.", "To Mr Chisenga, my former Literature teacher and Head of Department in the English and Languages department at Makoye Secondary School. You saw something in me before I could name it, and you encouraged me to take the written word seriously. You helped shape the writer I am today, and I am deeply grateful."]}, {"id": "ded", "label": "Dedication", "title": "", "paras": ["For Janet Magwalayi,\nmy classmate, the most cheerful and the most intelligent friend I have ever known,\ntaken from us in 2011.", "Some people stay with us in everything we write."]}, {"id": "note", "label": "Note", "title": "A note before you begin", "paras": ["This book began with a question I could not say out loud: what do you do with the parts of yourself that you were never invited to show? Growing up, I learned that some feelings were easier to hold in than to explain, and that a quiet child was often a safe child. I carried my questions for a long time, not because I had no courage, but because I did not know where to put them down.", "The Burden of Being Created is the story of Lubuto, a boy who does everything he is asked and still feels the weight of what he cannot say. He loves the people around him, even when he is afraid of them. He wants to believe, even when he is not sure what he believes. I wrote him for everyone who has ever sat in a crowded room and felt completely alone.", "So I ask you to read gently. You do not have to agree with Lubuto, and you do not have to be finished with your own questions. If something in these pages reaches you, I hope it reminds you that the things we hold quietly are still ours to speak, when we are ready. Thank you for being here."]}];
 const ADMIN_UID = '1q8PH5YBoYcjWK7kqVpssb9j2cs2';
 const isAdminUser = () => !!user && user.uid === ADMIN_UID;
 const WPM = 400;
@@ -343,9 +333,20 @@ function el(tag, cls, text) {
   if (text !== undefined && text !== null) n.textContent = text;
   return n;
 }
+function paginate(paras) {
+  const pages = []; let page = []; let n = 0;
+  paras.forEach((t) => {
+    const w = t.split(/\s+/).length;
+    if (page.length && n + w > 150) { pages.push(page); page = []; n = 0; }
+    page.push(t); n += w;
+  });
+  if (page.length) pages.push(page);
+  return pages.length ? pages : [[]];
+}
 function prep(p) {
   p.words = p.paras.join(' ').split(/\s+/).filter(Boolean).length;
   p.minSec = Math.max(10, Math.round(p.words / WPM * 60));
+  p.pages = (p.id === 'ded' || p.id === 'back') ? [p.paras] : paginate(p.paras);
   return p;
 }
 function minutesText(p) {
@@ -374,7 +375,7 @@ let tier = 'early';
 let loadErr = null;
 let loaded = false;
 let PARTS = [];
-let cur = { part: 0 };
+let cur = { part: 0, page: 0 };
 const started = {};
 
 function buildParts(chapters) {
@@ -414,7 +415,6 @@ async function loadChapters() {
       const s = await getDoc(doc(db, 'book', 'ch-' + String(k).padStart(2, '0')));
       if (!s.exists()) break;
       const x = s.data();
-      if (x.published === false && !isAdminUser()) break;
       out.push({ id: s.id, no: k, label: x.label || ('Chapter ' + k), title: x.title || '', paras: x.paras || [] });
     } catch (e) { break; }
   }
@@ -450,10 +450,10 @@ onAuthStateChanged(auth, async (u) => {
     return;
   }
   $('#who').textContent = isAdminUser() ? 'Admin' : (u.displayName || '');
-  $('#hint').textContent = '';
+  $('#hint').textContent = 'Tap the book to open it';
   try {
     await loadUser();
-    $('#hint').textContent = loadErr ? friendly(loadErr) : '';
+    $('#hint').textContent = loadErr ? friendly(loadErr) : 'Tap the book to open it';
   } catch (e) { $('#hint').textContent = friendly(e); }
 });
 
@@ -464,27 +464,20 @@ async function openBook() {
   if (!user) { toast('Sign in to Lemba first, then come back.'); return; }
   // The book opens straight away. Your details load in the background and the contents fill in when ready.
   book.classList.add('still');
-  history.pushState({ bk: 1 }, '');   // the phone's Back button returns to the cover
-  openTimers = [setTimeout(() => book.classList.add('open'), 500), setTimeout(() => {
+  setTimeout(() => book.classList.add('open'), 500);
+  setTimeout(() => {
     $('#reader').hidden = false;
-    cur = { part: 0 };
+    cur = { part: 0, page: 0 };
     render();
-  }, 1300)];
-  const first = !loaded;
+    showContents();
+  }, 1300);
   try { await loadUser(); } catch (e) { loadErr = e; }
   loaded = true;
   if (loadErr) toast(friendly(loadErr));
-  // Redraw only if the screen was still waiting, so a half-typed request is never wiped.
-  if (!$('#reader').hidden && cur.part === 0 && (first || access)) render();
   if (!$('#contents').hidden) showContents();
 }
-let openTimers = [];
-function leaveBook() {
-  closeBook();
-  if (history.state && history.state.bk) history.back();
-}
 function closeBook() {
-  openTimers.forEach(clearTimeout);
+  stopHarmony();
   $('#reader').hidden = true;
   $('#contents').classList.remove('show');
   $('#contents').hidden = true;
@@ -493,7 +486,7 @@ function closeBook() {
 
 /* ---------- reader ---------- */
 function openPart(i) {
-  cur = { part: i };
+  cur = { part: i, page: 0 };
   const p = PARTS[i];
   if (unlocked(i) && !started[p.id]) started[p.id] = Date.now();
   setContents(false);
@@ -504,11 +497,19 @@ function lockedNote(text) {
   page.textContent = '';
   page.append(el('p', 'lockmsg', text));
   $('#finishBtn').hidden = true;
-  $('#prevBtn').disabled = false;
-  $('#nextBtn').disabled = false;
-  $('#nextBtn').hidden = false;
-  $('#nextBtn').textContent = 'Next';
-  $('#pageInfo').textContent = '☰';
+  $('#nextPartBtn').hidden = true;
+}
+function goNext() {
+  if (cur.part === 0) { if (access) openPart(1); else toast('Your access opens once your payment is confirmed.'); return; }
+  const nx = cur.part + 1;
+  if (nx >= PARTS.length) { showContents(); return; }
+  if (!(isAdminUser() || finished(cur.part))) { toast('Finish this part first.'); return; }
+  openPart(nx);
+}
+function progress() {
+  const r = $('#reader');
+  const max = r.scrollHeight - r.clientHeight;
+  $('#pbar').style.transform = 'scaleX(' + (max > 0 ? Math.min(1, r.scrollTop / max) : 0) + ')';
 }
 function field(label, id, placeholder) {
   const l = el('label');
@@ -524,11 +525,9 @@ function renderAccess() {
   page.append(el('p', 'kicker', 'Before you begin'));
   page.append(el('h2', '', 'Get access'));
   const box = el('div', 'access');
-  if (user && !loaded) {
-    box.append(el('p', '', 'Checking your access…'));
-  } else if (access) {
+  if (access) {
     box.append(el('p', '', 'Your access is confirmed. Thank you for supporting this book.'));
-    box.append(el('p', '', 'Open the contents to begin. Each part opens when you finish the one before it.'));
+    box.append(el('p', '', 'Turn the page to begin. Each part opens when you finish the one before it.'));
   } else if (!user) {
     box.append(el('p', '', 'Sign in to Lemba first, then come back to request access.'));
   } else if (requests.some((r) => r.status === 'pending')) {
@@ -573,13 +572,9 @@ function renderAccess() {
     box.append(f);
   }
   page.append(box);
-  $('#prevBtn').hidden = false;
-  $('#prevBtn').disabled = false;
   $('#finishBtn').hidden = true;
-  $('#nextBtn').hidden = !(loaded && access);
-  $('#nextBtn').disabled = false;
-  $('#nextBtn').textContent = 'Open contents';
-  $('#pageInfo').textContent = '';
+  $('#nextPartBtn').hidden = !access;
+  $('#nextPartBtn').textContent = 'Begin reading';
 }
 function renderDedication(page, p) {
   const first = (p.paras[0] || '').split('\n');
@@ -589,73 +584,40 @@ function renderDedication(page, p) {
   wrap.append(el('p', 'dedk', 'Dedicated to'), el('span', 'dedrule'), el('h2', 'dedn', name), el('p', 'dedb', body), el('p', 'dedc', p.paras[1] || ''));
   page.append(wrap);
 }
-function renderAuthor(page, p) {
-  const wrap = el('div', 'author');
-  const img = el('img');
-  img.src = 'author.jpg';
-  img.alt = 'Lament Mulundu';
-  wrap.append(el('h2', '', 'About the author'), img, el('p', 'an', 'Mr. Lament Mulundu'));
-  p.paras.forEach((t) => wrap.append(el('p', '', t.replace(/^Mr\. Lament Mulundu is/, 'He is'))));
-  wrap.append(el('p', 'af', 'Fiction · Literary · Coming of age'));
-  page.append(wrap);
-}
-function heading(page, p) {
-  if (p.title && p.label) page.append(el('p', 'kicker', p.label), el('h2', '', p.title));
-  else page.append(el('h2', '', p.title || p.label));
-}
-function block(x) {
-  if (x.t === '* * *') return el('div', 'orn', '✦  ✦  ✦');
-  return el('p', x.cut ? 'cut' : '', x.t);
-}
-// Front sections shrink their text just enough to fit one screen. Chapters keep full size and scroll.
-function fitText() {
-  const page = $('#page');
-  page.style.removeProperty('--fs');
-  const p = PARTS[cur.part];
-  if (cur.part === 0 || p.no) return;
-  let size = Math.min(20, Math.max(18, window.innerWidth * 0.047));
-  page.style.setProperty('--fs', size + 'px');
-  while (size > 12.5 && page.scrollHeight > page.clientHeight + 1) {
-    size -= 0.25;
-    page.style.setProperty('--fs', size + 'px');
-  }
+// The back cover is shown whole, fitted to the screen, never cropped.
+function renderBackCover(page) {
+  const img = el('img', 'backimg');
+  img.src = 'back.jpg';
+  img.alt = 'Back cover of The Burden of Being Created';
+  page.append(img);
 }
 function render() {
   const p = PARTS[cur.part];
-  const page = $('#page');
   $('#msg').textContent = '';
-  page.classList.remove('fit');
-  page.style.removeProperty('--fs');
-  if (cur.part === 0) { renderAccess(); page.scrollTop = 0; return; }
-  ['#prevBtn', '#nextBtn'].forEach((s) => ($(s).hidden = false));
-  $('#nextBtn').textContent = 'Next';
+  $('#finishBtn').hidden = true;
+  $('#nextPartBtn').hidden = true;
+  if (cur.part === 0) { renderAccess(); $('#reader').scrollTop = 0; progress(); return; }
+  const page = $('#page');
+  page.textContent = '';
   if (!access) { lockedNote('This book opens once your payment is confirmed. Go back to the first page to send your request.'); return; }
   if (!unlocked(cur.part)) { lockedNote('This part opens when you finish the one before it.'); return; }
-  page.textContent = '';
-  page.classList.toggle('fit', !p.no);
   if (p.id === 'ded') renderDedication(page, p);
-  else if (p.id === 'back') renderAuthor(page, p);
+  else if (p.id === 'back') renderBackCover(page);
   else {
-    heading(page, p);
+    if (p.title && p.label) { page.append(el('p', 'kicker', p.label)); page.append(el('h2', '', p.title)); }
+    else page.append(el('h2', '', p.title || p.label));
     if (!p.paras.length) page.append(el('p', 'lockmsg', 'This part is being prepared. Check back soon.'));
-    p.paras.forEach((t) => page.append(t === '* * *' ? el('div', 'orn', '✦  ✦  ✦') : el('p', '', t)));
+    p.paras.forEach((t, k) => {
+      if (t === '* * *') page.append(el('div', 'orn', '✦  ✦  ✦'));
+      else page.append(el('p', k === 0 ? 'lead' : '', t));
+    });
   }
-  $('#prevBtn').disabled = false;
-  $('#nextBtn').hidden = true;
   $('#finishBtn').hidden = false;
-  $('#pageInfo').textContent = '☰';
-  fitText();
-  page.scrollTop = 0;
-}
-function go(d) {
-  if (cur.part === 0) {
-    if (d < 0) { leaveBook(); return; }
-    if (loaded && access) showContents(); else toast('Your access opens once your payment is confirmed.');
-    return;
-  }
-  if (!access) { if (d > 0) toast('Your access opens once your payment is confirmed.'); else openPart(0); return; }
-  if (!unlocked(cur.part)) { if (d > 0) toast('This part opens when you finish the one before it.'); else openPart(cur.part - 1); return; }
-  if (d < 0) openPart(cur.part - 1);
+  $('#nextPartBtn').hidden = false;
+  const nx = cur.part + 1;
+  $('#nextPartBtn').textContent = nx < PARTS.length ? 'Next: ' + (PARTS[nx].title || PARTS[nx].label) : 'Back to contents';
+  $('#reader').scrollTop = 0;
+  progress();
 }
 async function finish() {
   const i = cur.part;
@@ -683,8 +645,8 @@ async function finish() {
   if (p.no) buildParts(await loadChapters());
   const nx = i + 1;
   if (nx < PARTS.length) {
+    toast('Next: ' + (PARTS[nx].title || PARTS[nx].label) + ' is open');
     openPart(nx);
-    toast('✓ Section complete');
   } else if (p.no) {
     toast('The next chapter opens once it is published.');
     showContents();
@@ -709,7 +671,6 @@ function showContents() {
   const list = $('#clist');
   list.textContent = '';
   PARTS.forEach((p, i) => {
-    if (i === 0) return;   // Get access is its own screen, not part of the book
     const isDone = loaded && finished(i);
     const open = loaded && unlocked(i);
     const b = el('button', 'citem');
@@ -720,7 +681,7 @@ function showContents() {
     if (isDone) { status = 'Read'; cls = 'read'; }
     else if (open && i === cur.part) status = 'Reading';
     else if (open) status = 'Open';
-    const label = p.id === 'back' ? 'About the author' : (p.title || p.label);
+    const label = i === 0 ? 'Get access' : (p.title || p.label);
     b.append(el('span', 'cn', String(i).padStart(2, '0')), el('span', 'ct', label), el('span', 'cs ' + cls, status));
     if (open) b.onclick = () => openPart(i);
     list.append(b);
@@ -731,27 +692,81 @@ function showContents() {
 /* ---------- wiring ---------- */
 $('#coverBtn').addEventListener('click', openBook);
 $('#openBtn').addEventListener('click', openBook);
-window.addEventListener('popstate', closeBook);
-// Inside the book, Previous goes back to the contents.
-$('#prevBtn').addEventListener('click', () => { if (cur.part > 0) showContents(); else go(-1); });
-$('#nextBtn').addEventListener('click', () => go(1));
+$('#backShelf').addEventListener('click', closeBook);
 $('#finishBtn').addEventListener('click', finish);
-$('#pageInfo').addEventListener('click', () => { if (cur.part > 0 && access) showContents(); });
-let refitT = 0;
-window.addEventListener('resize', () => { clearTimeout(refitT); refitT = setTimeout(() => { if (!$('#reader').hidden) fitText(); }, 200); });
-if (document.fonts) document.fonts.ready.then(() => { if (!$('#reader').hidden) fitText(); });
+$('#nextPartBtn').addEventListener('click', goNext);
 $('#closeContents').addEventListener('click', () => setContents(false));
-let touchX = 0;
-$('#page').addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-$('#page').addEventListener('touchend', (e) => {
-  const dx = e.changedTouches[0].clientX - touchX;
-  if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
-});
+$('#reader').addEventListener('scroll', progress, { passive: true });
 document.addEventListener('keydown', (e) => {
   if ($('#reader').hidden) return;
-  if (e.key === 'ArrowRight') go(1);
-  else if (e.key === 'ArrowLeft') go(-1);
-  else if (e.key === 'Escape') leaveBook();
+  if (e.key === 'Escape') closeBook();
+});
+
+/* ---------- text size and theme (kept on this phone) ---------- */
+let rs = { t: 'dark', s: 19 };
+try { rs = Object.assign(rs, JSON.parse(localStorage.getItem('lm:book:reader') || '{}')); } catch (e) {}
+function applyReader() {
+  const r = $('#reader');
+  r.classList.remove('sepia', 'light');
+  if (rs.t !== 'dark') r.classList.add(rs.t);
+  r.style.setProperty('--fs', rs.s + 'px');
+  document.querySelectorAll('.sw').forEach((b) => b.classList.toggle('on', b.dataset.theme === rs.t));
+}
+function saveReader() { try { localStorage.setItem('lm:book:reader', JSON.stringify(rs)); } catch (e) {} }
+$('#aaBtn').addEventListener('click', () => { $('#aaPanel').hidden = !$('#aaPanel').hidden; });
+document.querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () => { rs.t = b.dataset.theme; applyReader(); saveReader(); }));
+$('#szUp').addEventListener('click', () => { rs.s = Math.min(26, rs.s + 1); applyReader(); saveReader(); progress(); });
+$('#szDn').addEventListener('click', () => { rs.s = Math.max(15, rs.s - 1); applyReader(); saveReader(); progress(); });
+applyReader();
+
+/* ---------- Harmony: a soft chord that swells and breathes while you read ---------- */
+let harm = null;
+function startHarmony() {
+  if (harm) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { toast('Sound is not supported on this phone.'); return; }
+  const ctx = new AC();
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0, ctx.currentTime);
+  master.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 4);
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'lowpass'; filt.frequency.value = 900;
+  filt.connect(master); master.connect(ctx.destination);
+  const notes = [130.81, 164.81, 196.0, 261.63, 329.63]; // C3 E3 G3 C4 E4
+  const oscs = [];
+  notes.forEach((f) => {
+    [-7, 7].forEach((d) => {
+      const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = d;
+      const g = ctx.createGain(); g.gain.value = 0.5 / notes.length;
+      o.connect(g).connect(filt); o.start(); oscs.push(o);
+    });
+  });
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.06;
+  const lg = ctx.createGain(); lg.gain.value = 0.025;
+  lfo.connect(lg).connect(master.gain); lfo.start(); oscs.push(lfo);
+  harm = { ctx, master, oscs };
+  setHarmonyUI(true);
+}
+function stopHarmony() {
+  if (!harm) return;
+  const h = harm; harm = null;
+  const t = h.ctx.currentTime;
+  h.master.gain.cancelScheduledValues(t);
+  h.master.gain.setValueAtTime(h.master.gain.value, t);
+  h.master.gain.linearRampToValueAtTime(0, t + 1.2);
+  setTimeout(() => { h.oscs.forEach((o) => { try { o.stop(); } catch (e) {} }); h.ctx.close().catch(() => {}); }, 1400);
+  setHarmonyUI(false);
+}
+function setHarmonyUI(on) {
+  const btn = $('#harmBtn');
+  btn.textContent = on ? 'On' : 'Off';
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+$('#harmBtn').addEventListener('click', () => { if (harm) stopHarmony(); else startHarmony(); });
+document.addEventListener('visibilitychange', () => {
+  if (!harm) return;
+  if (document.hidden) harm.ctx.suspend(); else harm.ctx.resume();
 });
 </script>
 </body>
