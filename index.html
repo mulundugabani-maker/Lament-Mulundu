@@ -1055,6 +1055,7 @@ dialog.reader .rc .ib:focus:not(:focus-visible){outline:none}
 .bkad-form textarea{min-height:260px;resize:vertical;font-family:Georgia,'Times New Roman',serif;line-height:1.6;font-size:16px}
 .bkad-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .bkad-count{font-size:12px;color:#a8a296}
+.bkad-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:5px}.bkad-bar i{display:block;height:100%;background:#D9B26B;border-radius:4px}
 #bkAdminBody{transition:opacity .2s ease}#bkAdminBody.bkad-busy{opacity:.55;pointer-events:none}
 .bkad-ok,.bkad-err{animation:bkIn .3s ease}
 .bkad-chk{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:0;text-transform:none;color:#F3EFE6}
@@ -2187,6 +2188,12 @@ var _dn=decorateNew;decorateNew=function(){_dn.apply(this,arguments);renderXFeed
       while (j < lim && rms[j] < 0.6 * med) j++;
       if (j < lim) a2 = a + j * blk;
     }
+    /* loudness: quiet files are lifted to a comfortable level (a limiter below keeps them from clipping) */
+    var pk = 0, ss = 0, sc = 0, v2;
+    for (c = 0; c < nch; c++) { var dd = ch[c]; for (i = a; i <= b; i++) { v2 = dd[i]; if (v2 < 0) v2 = -v2; if (v2 > pk) pk = v2; } }
+    for (i = a; i <= b; i += 7) { v2 = ch[0][i]; ss += v2 * v2; sc++; }
+    var rmsAll = Math.sqrt(ss / Math.max(1, sc)), gain = 1;
+    if (rmsAll > 1e-4 && pk > 1e-4) gain = Math.max(1, Math.min(0.2 / rmsAll, 2 / pk, 8));
     var L = b + 1 - a2;
     var xfS = Math.round(Math.min(4, Math.max(0.3, (L / sr) * 0.12)) * sr);
     if (L < sr * 1.2) xfS = Math.floor(L / 4);
@@ -2202,12 +2209,12 @@ var _dn=decorateNew;decorateNew=function(){_dn.apply(this,arguments);renderXFeed
         P = Math.min(PmaxS, Math.max(PminS, r.p)); corr = r.c;
       }
     }
-    return { first: a / sr, loop: a2 / sr, P: P / sr, xf: xfS / sr, c: corr, t: Math.max(0, Math.min(1, (corr - 0.2) / 0.5)) };
+    return { first: a / sr, loop: a2 / sr, P: P / sr, xf: xfS / sr, c: corr, gain: gain, t: Math.max(0, Math.min(1, (corr - 0.2) / 0.5)) };
   }
 
   function fallback(buf) {
     var d = buf.duration, xf = Math.min(2.5, d / 3);
-    return { first: 0, loop: 0, P: d - xf, xf: xf, c: 0, t: 0 };
+    return { first: 0, loop: 0, P: d - xf, xf: xf, c: 0, t: 0, gain: 1 };
   }
 
   function start(ctx, buf, dest, opts) {
@@ -2215,13 +2222,17 @@ var _dn=decorateNew;decorateNew=function(){_dn.apply(this,arguments);renderXFeed
     var plan; try { plan = analyze(buf); } catch (e) { plan = fallback(buf); }
     if (!(plan.P > 0.2 && plan.xf > 0.01)) plan = fallback(buf);
     var cv = curves(plan.t), look = opts.lookahead || 10;
+    var pre = ctx.createGain(); pre.gain.value = plan.gain || 1;
+    var lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.2;
+    pre.connect(lim); lim.connect(dest);
     var srcs = [], timer = null, dead = false, nextAt = ctx.currentTime + 0.15, k = 0;
     function one(when, off, len, fi) {
       var s = ctx.createBufferSource(); s.buffer = buf;
       var g = ctx.createGain(); g.gain.value = 0;
       g.gain.setValueCurveAtTime(cv.inn, when, fi);
       g.gain.setValueCurveAtTime(cv.out, when + len - plan.xf, plan.xf);
-      s.connect(g); g.connect(dest); s.start(when, off, len);
+      s.connect(g); g.connect(pre); s.start(when, off, len);
       srcs.push(s);
       s.onended = function () { var i = srcs.indexOf(s); if (i >= 0) srcs.splice(i, 1); try { g.disconnect(); } catch (e) {} };
     }
@@ -2243,7 +2254,7 @@ var _dn=decorateNew;decorateNew=function(){_dn.apply(this,arguments);renderXFeed
     return {
       plan: plan,
       halt: function () { dead = true; clearTimeout(timer); },
-      stop: function () { dead = true; clearTimeout(timer); srcs.slice().forEach(function (s) { try { s.stop(); } catch (e) {} }); }
+      stop: function () { dead = true; clearTimeout(timer); srcs.slice().forEach(function (s) { try { s.stop(); } catch (e) {} }); try { pre.disconnect(); lim.disconnect(); } catch (e) {} }
     };
   }
 
@@ -2256,7 +2267,7 @@ MU.auto=true;MU.last='';MU.n=0;try{var _mu=JSON.parse(localStorage.getItem('lm:m
 function muSave(){try{localStorage.setItem('lm:mu',JSON.stringify({vol:MU.vol,auto:MU.auto,last:MU.last,n:MU.n}))}catch(e){}}
 var FILE_TRACKS=[{id:'t1',name:'Head in the clouds',src:'audio/head-in-the-clouds.mp3'},{id:'t2',name:'Lovely',src:'audio/lovely.mp3'},{id:'t3',name:'Short loop',src:'audio/short-loop.mp3'}]; /* later: {id:'t1',name:'Slow evening',src:'audio/slow-evening.mp3'} */
 var GEN_TRACKS=[['pad','Evening'],['night','Night'],['piano','Soft piano']];
-function muCtx(){if(!MU.ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;MU.ctx=new A();MU.master=MU.ctx.createGain();MU.master.gain.value=MU.vol*MU.vol;MU.master.connect(MU.ctx.destination)}if(MU.ctx.state==='suspended')MU.ctx.resume();return MU.ctx}
+function muCtx(){if(!MU.ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;MU.ctx=new A();MU.master=MU.ctx.createGain();MU.master.gain.value=Math.sqrt(MU.vol);MU.master.connect(MU.ctx.destination)}if(MU.ctx.state==='suspended')MU.ctx.resume();return MU.ctx}
 function muNoise(c){var b=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;var s=c.createBufferSource();s.buffer=b;s.loop=true;return s}
 function muFilter(c,type,f,q){var n=c.createBiquadFilter();n.type=type;n.frequency.value=f;if(q)n.Q.value=q;return n}
 function muBus(c){var bus=c.createGain(),wet=c.createGain();wet.gain.value=.4;[.19,.31,.43].forEach(function(t){var d=c.createDelay(1),fb=c.createGain(),lp=muFilter(c,'lowpass',2000);d.delayTime.value=t;fb.gain.value=.5;bus.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet)});bus.connect(MU.ses);wet.connect(MU.ses);return bus}
@@ -2293,7 +2304,7 @@ function muPaint(){var s=$('#rSize');if(s)s.classList.toggle('mp',!!MU.id);[].fo
 function paintMusic(){var h=$('#rMusic');if(!h)return;var all=FILE_TRACKS.map(function(t){return [t.id,t.name]}).concat(GEN_TRACKS);
   h.innerHTML='<h4 style="margin-top:14px">Music while you read</h4><div class="rw mu">'+all.map(function(t){return '<button type="button" data-mu="'+t[0]+'">'+esc(t[1])+'</button>'}).join('')+'</div><div class="rw" style="align-items:center;gap:10px"><span class="mvs" aria-hidden="true">♪</span><input type="range" id="muVol" min="0" max="1" step=".05" value="'+MU.vol+'" aria-label="Music volume"></div><p class="mhint">Tap a sound to play it, tap again to stop. It stops when you close the piece.</p>';muPaint()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-mu]');if(!b)return;if(MU.id===b.dataset.mu){MU.auto=false;muSave();muStop()}else{MU.auto=true;MU.last=b.dataset.mu;muSave();muStart(b.dataset.mu)}});
-document.addEventListener('input',function(e){if(e.target.id!=='muVol')return;var v=+e.target.value;MU.vol=v;if(MU.master)MU.master.gain.value=v*v;if(MU.el)MU.el.volume=v;muSave()});
+document.addEventListener('input',function(e){if(e.target.id!=='muVol')return;var v=+e.target.value;MU.vol=v;if(MU.master)MU.master.gain.value=Math.sqrt(v);if(MU.el)MU.el.volume=v;muSave()});
 reader.addEventListener('close',function(){_mres='';muStop();hideTip()});
 var _mres='';document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(MU.id){_mres=MU.id;muStop()}}else if(_mres){var r=_mres;_mres='';if(reader.open&&MU.auto!==false)muStart(r)}});
 function showTip(){return;var t=$('#mTip');if(!t||!reader.open)return;try{if(localStorage.getItem('lm:mtip'))return;localStorage.setItem('lm:mtip','1')}catch(e){return}t.hidden=false;setTimeout(hideTip,9000)}
@@ -2595,12 +2606,14 @@ renderAccount=function(){_ra2.apply(this,arguments);
       return Promise.all([
         f.m.getDocs(f.m.query(f.m.collection(f.db,'bookRequests'),f.m.where('status','==','pending'))),
         f.m.getDocs(f.m.collection(f.db,'book')),
-        f.m.getDoc(f.m.doc(f.db,'bookSettings','main')).catch(function(){return null})
-      ]).then(function(r){render(f,r[0],r[1],r[2])});
+        f.m.getDoc(f.m.doc(f.db,'bookSettings','main')).catch(function(){return null}),
+        f.m.getDocs(f.m.collection(f.db,'bookAccess')).catch(function(e){return {docs:[],_err:e}}),
+        f.m.getDocs(f.m.collection(f.db,'bookProgress')).catch(function(e){return {docs:[],_err:e}})
+      ]).then(function(r){render(f,r[0],r[1],r[2],r[3],r[4])});
     }).catch(function(e){box.classList.remove('bkad-busy');box.textContent='';box.append(h('p','bkad-err',explain(e)))});
   }
 
-  function render(f,reqs,chs,set){
+  function render(f,reqs,chs,set,acc,prog){
     var keep=box.scrollTop, real=box;
     box=document.createElement('div');   /* build off-screen, then swap in one go so nothing flashes */
     var cfg=Object.assign({earlyOn:true,earlyPrice:'K20',regularPrice:'K50',phones:[],details:''},(set&&set.exists&&set.exists())?set.data():{});
@@ -2662,6 +2675,35 @@ renderAccount=function(){_ra2.apply(this,arguments);
       }
       ok.onclick=function(){set('approved')}; no.onclick=function(){set('rejected')};
       acts.append(ok,no); card.append(main,acts); box.append(card);
+    });
+
+    /* members: everyone with access, how far they have read, and a way to cancel */
+    var pubCount=chs.docs.filter(function(d){return d.data().published}).length;
+    var progBy={}; ((prog&&prog.docs)||[]).forEach(function(d){progBy[d.id]=d.data()});
+    function fdate(t){return t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'-'}
+    var mem=((acc&&acc.docs)||[]).map(function(d){var a=d.data(),p=progBy[d.id]||{};return {uid:d.id,name:a.name||'Reader',txn:a.txn||'',ts:a.ts||0,ch:+p.chapters||0,upd:p.upd||0}})
+      .sort(function(a,b){return (b.upd||b.ts)-(a.upd||a.ts)});
+    box.append(h('h3','bkad-h3','Members · '+mem.length));
+    if(acc&&acc._err) box.append(h('p','bkad-err',explain(acc._err)));
+    else if(!mem.length) box.append(h('p','bkad-m','No members yet. Readers you approve appear here with their progress.'));
+    mem.forEach(function(m){
+      var card=h('div','bkad-card'), main=h('div','bkad-main');
+      var pct=pubCount?Math.min(100,Math.round(m.ch/pubCount*100)):0;
+      main.append(h('b','',m.name),
+        h('span','bkad-s','Read '+m.ch+' of '+pubCount+' chapters ('+pct+'%)'),
+        h('span','bkad-s','Joined '+fdate(m.ts)+' · last read '+(m.upd?fdate(m.upd):'not started')+(m.txn?' · Txn '+m.txn:'')));
+      var bar=h('div','bkad-bar'), fl=h('i'); fl.style.width=pct+'%'; bar.append(fl); main.append(bar);
+      var cx=h('button','bkad-btn','Cancel'); cx.type='button';
+      var armed=false, tm=0;
+      cx.onclick=function(){
+        if(!armed){ armed=true; cx.textContent='Tap again to confirm'; cx.style.color='#ff9d8a'; cx.style.borderColor='#ff9d8a';
+          tm=setTimeout(function(){armed=false;cx.textContent='Cancel';cx.style.color='';cx.style.borderColor=''},4000); return; }
+        clearTimeout(tm); cx.disabled=true; cx.textContent='Cancelling…';
+        f.m.deleteDoc(f.m.doc(f.db,'bookAccess',m.uid))
+          .then(function(){ flash={cls:'bkad-ok',text:'Subscription cancelled for '+m.name+'. They can no longer read the book.'}; load(); })
+          .catch(function(e){ cx.disabled=false; cx.textContent='Cancel'; notice.className='bkad-err'; notice.textContent=explain(e); });
+      };
+      card.append(main,cx); box.append(card);
     });
 
     box.append(h('h3','bkad-h3','Chapters · '+chs.docs.length));
