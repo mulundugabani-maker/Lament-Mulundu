@@ -202,7 +202,7 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
 #pageInfo{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8a6d43}
 /* Opening shelf: matches the home screen */
 body{background:#13100C !important}
-.shelf{background:radial-gradient(120% 55% at 50% 0%, rgba(232,178,58,.16), transparent 62%),#13100C !important;font-family:Inter,system-ui,sans-serif !important}
+.shelf{background:radial-gradient(120% 55% at 50% 0%, rgba(210,172,102,.14), transparent 62%),#1c0b11 !important;font-family:Inter,system-ui,sans-serif !important}
 .shelf .top a{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#E8C674}
 #who:not(:empty){border-color:rgba(232,178,58,.35);color:#E8C674;background:rgba(232,178,58,.08)}
 .shelf .info{text-align:center}
@@ -217,7 +217,7 @@ body{background:#13100C !important}
 .openbtn:disabled{opacity:.6;cursor:default}
 .shelf .foot{color:#7D6D50;font-size:11px}
 /* Reading view: one long scroll, progress bar, themes and text size, like the pieces */
-.reader{--rbg:#1D1914;--rtx:#efe4cf;--racc:#d2ac66;--rmut:#a88f6e;--rrule:#8a6d43;--fs:19px;position:fixed !important;inset:0 !important;display:block;overflow-y:auto !important;background:var(--rbg) !important;color:var(--rtx);-webkit-overflow-scrolling:touch}
+.reader{--rbg:#1c0b11;--rtx:#efe4cf;--racc:#d2ac66;--rmut:#a88f6e;--rrule:#8a6d43;--fs:19px;position:fixed !important;inset:0 !important;display:block;overflow-y:auto !important;background:var(--rbg) !important;color:var(--rtx);-webkit-overflow-scrolling:touch}
 .reader.sepia{--rbg:#f3ead3;--rtx:#3a2e20;--racc:#8a5a2b;--rmut:#7a6a55;--rrule:#b59a6e}
 .reader.light{--rbg:#fbfaf6;--rtx:#1d1b18;--racc:#7a5c2e;--rmut:#7d776d;--rrule:#c9bfae}
 .pbar{position:fixed;left:0;right:0;top:0;height:3px;background:#E8B23A;transform-origin:0 50%;transform:scaleX(0);z-index:80;transition:transform .12s linear}
@@ -246,6 +246,33 @@ body{background:#13100C !important}
 .finishRow #msg{color:var(--rmut);font-size:13px;margin:0;line-height:1.5}
 .tog{border:1px solid rgba(127,127,127,.35);background:transparent;color:var(--rtx);border-radius:999px;padding:6px 16px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .tog.on{background:var(--racc);color:var(--rbg);border-color:transparent}
+/* v2 layout: floating top bar, rounded contents cards, burgundy and gold kept */
+.reader{--rbg:#1c0b11}
+.reader .rtop,.rtop{position:sticky;top:0;margin:10px 12px 0;padding:6px 6px 6px 6px;border-radius:999px;background:rgba(42,18,27,.86)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(210,172,102,.22);box-shadow:0 10px 28px rgba(0,0,0,.35);z-index:40}
+.rtop>button{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:0;background:rgba(210,172,102,.12)}
+.rtop .rbook{font-size:11px;letter-spacing:.2em;color:#d2ac66}
+.pbar{height:4px;border-radius:0 4px 4px 0;background:linear-gradient(90deg,#7a2a40,#d2ac66)!important}
+.cthead{background:transparent!important;border-bottom:0!important}
+#contents{background:#1c0b11}
+#contents #clist>*{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;box-sizing:border-box;border-radius:18px;background:linear-gradient(180deg,rgba(122,42,64,.30),rgba(42,18,27,.92));border:1px solid rgba(210,172,102,.20);margin:0 0 10px;padding:16px 18px;box-shadow:0 8px 20px rgba(0,0,0,.30);text-align:left}
+#contents #clist>* .ct{flex:1;min-width:0;text-align:left}
+#contents #clist>*:hover,#contents #clist>*:focus-visible{border-color:rgba(210,172,102,.5)}
+.aapanel{border-radius:22px!important;background:rgba(42,18,27,.96)!important;border:1px solid rgba(210,172,102,.22)!important}
+.finish button,.nextPart,.openbtn{border-radius:999px}
+/* v3 soft glass: translucent controls and menus, plain reading area */
+.reader .rtop,.rtop{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(42,18,27,.6)!important;border:1px solid rgba(239,228,207,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 26px rgba(0,0,0,.3)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+.rtop>button{background:rgba(255,255,255,.07)!important;border:1px solid rgba(239,228,207,.12)!important}
+.aapanel{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(42,18,27,.72)!important;border:1px solid rgba(239,228,207,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 32px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
+.aapanel button,.tog,.sw{background:rgba(255,255,255,.07)!important;border:1px solid rgba(239,228,207,.14)!important;border-radius:999px!important}
+#contents #clist>*{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(60,22,36,.55)!important;border:1px solid rgba(239,228,207,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.25)!important}
+#contents #clist>*:hover,#contents #clist>*:focus-visible{border-color:rgba(239,228,207,.28)!important}
+.cthead{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pbar{background:linear-gradient(90deg,rgba(122,42,64,.9),rgba(239,228,207,.8))!important;box-shadow:none!important}
+.reader.sepia .rtop,.reader.sepia .aapanel{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,250,238,.5))!important;border-color:rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(90,60,15,.14)!important}
+.reader.light .rtop,.reader.light .aapanel{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.55))!important;border-color:rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(40,40,40,.12)!important}
+.reader.sepia .rtop>button,.reader.sepia .aapanel button,.reader.light .rtop>button,.reader.light .aapanel button{background:rgba(255,255,255,.6)!important;border-color:rgba(0,0,0,.08)!important}
+.finish button,.nextPart,.openbtn{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px rgba(0,0,0,.25)}
+.stage .face img,.scene img{box-shadow:0 16px 34px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <main class="shelf">
