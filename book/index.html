@@ -167,7 +167,9 @@ form.req input::placeholder{color:#6f5a3c}
 .pg.in{opacity:1;transform:none}
 .pg.out-l{opacity:0;transform:translateX(-26px)}
 .pg.out-r{opacity:0;transform:translateX(26px)}
-.pg.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pg.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.pg.scroll::-webkit-scrollbar{display:none}
+.pg.scroll .pgc{padding-bottom:28px}
 .pg.probe{visibility:hidden;pointer-events:none;transition:none;opacity:0;transform:none}
 .pgc{max-width:640px;margin:0 auto;display:flow-root;font-family:var(--serif);font-size:var(--fs);line-height:1.62;color:var(--rtx);
   text-align:justify;text-align-last:left;text-justify:inter-word;hyphens:none;-webkit-hyphens:none;word-break:normal;overflow-wrap:break-word;letter-spacing:0;word-spacing:0}
@@ -233,6 +235,11 @@ form.req input::placeholder{color:#6f5a3c}
 </section>
 
 <!-- 2. Contents -->
+<section class="scr after" id="s-chapters" aria-label="Chapters" inert>
+  <div class="hdr"><button type="button" class="ibtn" id="chBack" aria-label="Back">‹</button><h1>Chapters</h1><span class="sp"></span></div>
+  <div class="list"><div class="in" id="chlist"></div></div>
+</section>
+
 <section class="scr after" id="s-contents" aria-label="Contents" inert>
   <div class="hdr"><button type="button" class="ibtn" id="cBack" aria-label="Back">‹</button><h1>Contents</h1><span class="sp"></span></div>
   <div class="list" id="cscroll"><div class="in" id="clist"></div></div>
@@ -347,6 +354,12 @@ form.req input::placeholder{color:#6f5a3c}
       while (j < lim && rms[j] < 0.6 * med) j++;
       if (j < lim) a2 = a + j * blk;
     }
+    /* loudness: quiet files are lifted to a comfortable level (a limiter below keeps them from clipping) */
+    var pk = 0, ss = 0, sc = 0, v2;
+    for (c = 0; c < nch; c++) { var dd = ch[c]; for (i = a; i <= b; i++) { v2 = dd[i]; if (v2 < 0) v2 = -v2; if (v2 > pk) pk = v2; } }
+    for (i = a; i <= b; i += 7) { v2 = ch[0][i]; ss += v2 * v2; sc++; }
+    var rmsAll = Math.sqrt(ss / Math.max(1, sc)), gain = 1;
+    if (rmsAll > 1e-4 && pk > 1e-4) gain = Math.max(1, Math.min(0.2 / rmsAll, 2 / pk, 8));
     var L = b + 1 - a2;
     var xfS = Math.round(Math.min(4, Math.max(0.3, (L / sr) * 0.12)) * sr);
     if (L < sr * 1.2) xfS = Math.floor(L / 4);
@@ -362,12 +375,12 @@ form.req input::placeholder{color:#6f5a3c}
         P = Math.min(PmaxS, Math.max(PminS, r.p)); corr = r.c;
       }
     }
-    return { first: a / sr, loop: a2 / sr, P: P / sr, xf: xfS / sr, c: corr, t: Math.max(0, Math.min(1, (corr - 0.2) / 0.5)) };
+    return { first: a / sr, loop: a2 / sr, P: P / sr, xf: xfS / sr, c: corr, gain: gain, t: Math.max(0, Math.min(1, (corr - 0.2) / 0.5)) };
   }
 
   function fallback(buf) {
     var d = buf.duration, xf = Math.min(2.5, d / 3);
-    return { first: 0, loop: 0, P: d - xf, xf: xf, c: 0, t: 0 };
+    return { first: 0, loop: 0, P: d - xf, xf: xf, c: 0, t: 0, gain: 1 };
   }
 
   function start(ctx, buf, dest, opts) {
@@ -375,13 +388,17 @@ form.req input::placeholder{color:#6f5a3c}
     var plan; try { plan = analyze(buf); } catch (e) { plan = fallback(buf); }
     if (!(plan.P > 0.2 && plan.xf > 0.01)) plan = fallback(buf);
     var cv = curves(plan.t), look = opts.lookahead || 10;
+    var pre = ctx.createGain(); pre.gain.value = plan.gain || 1;
+    var lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.2;
+    pre.connect(lim); lim.connect(dest);
     var srcs = [], timer = null, dead = false, nextAt = ctx.currentTime + 0.15, k = 0;
     function one(when, off, len, fi) {
       var s = ctx.createBufferSource(); s.buffer = buf;
       var g = ctx.createGain(); g.gain.value = 0;
       g.gain.setValueCurveAtTime(cv.inn, when, fi);
       g.gain.setValueCurveAtTime(cv.out, when + len - plan.xf, plan.xf);
-      s.connect(g); g.connect(dest); s.start(when, off, len);
+      s.connect(g); g.connect(pre); s.start(when, off, len);
       srcs.push(s);
       s.onended = function () { var i = srcs.indexOf(s); if (i >= 0) srcs.splice(i, 1); try { g.disconnect(); } catch (e) {} };
     }
@@ -403,7 +420,7 @@ form.req input::placeholder{color:#6f5a3c}
     return {
       plan: plan,
       halt: function () { dead = true; clearTimeout(timer); },
-      stop: function () { dead = true; clearTimeout(timer); srcs.slice().forEach(function (s) { try { s.stop(); } catch (e) {} }); }
+      stop: function () { dead = true; clearTimeout(timer); srcs.slice().forEach(function (s) { try { s.stop(); } catch (e) {} }); try { pre.disconnect(); lim.disconnect(); } catch (e) {} }
     };
   }
 
@@ -525,7 +542,7 @@ function flushTime() {
 function savePos() {
   if (view !== 'reader' || !RD.pages[RD.idx] || !PARTS[cur.part]) return;
   flushTime();
-  const p = PARTS[cur.part]; const m = posMap(); const s = RD.pages[RD.idx].start;
+  const p = PARTS[cur.part]; const m = posMap(); const s = (RD.scroll && RD.pos) ? RD.pos : RD.pages[RD.idx].start;
   m[pkey(p)] = Object.assign({}, m[pkey(p)], { pi: s.pi, off: s.off });
   m['last:' + uid()] = p.id; putPos(m);
 }
@@ -610,8 +627,8 @@ onAuthStateChanged(auth, async (u) => {
 });
 
 /* ================= screens: shelf > contents > (access | reading). Smooth slides, no reloads ================= */
-const SCR = { shelf: $('#s-shelf'), contents: $('#s-contents'), access: $('#s-access'), reader: $('#s-reader') };
-const ORDER = { shelf: 0, contents: 1, access: 2, reader: 2 };
+const SCR = { shelf: $('#s-shelf'), contents: $('#s-contents'), chapters: $('#s-chapters'), access: $('#s-access'), reader: $('#s-reader') };
+const ORDER = { shelf: 0, contents: 1, chapters: 2, access: 3, reader: 3 };
 let stack = ['shelf'];
 function setScreen(name) {
   const prev = view;
@@ -626,7 +643,7 @@ function setScreen(name) {
   }
   $('#aaPanel').hidden = true;
   if (name === 'shelf') { stopTune(); $('#book3d').classList.remove('open', 'still'); }
-  if (name === 'contents') renderContents();
+  if (name === 'contents' || name === 'chapters') renderContents();
   toParent({ t: 'depth', n: stack.length - 1 });
 }
 function go(name, replace) {
@@ -691,13 +708,13 @@ async function openBook() {
 /* ================= contents (built once, then only updated in place so nothing flashes) ================= */
 const rows = [];
 function renderContents() {
-  const list = $('#clist');
+  const list = $('#clist'), chl = $('#chlist');
   const key = PARTS.map((p) => p.id).join('|');
   if (list.dataset.key !== key) {
-    list.textContent = ''; rows.length = 0;
+    list.textContent = ''; chl.textContent = ''; rows.length = 0;
     PARTS.forEach((p, i) => {
       const b = el('button', 'row'); b.type = 'button';
-      const cn = el('span', 'cn', pad2(i)), ct = el('span', 'ct'), cs = el('span', 'cs');
+      const cn = el('span', 'cn', pad2(p.no || i)), ct = el('span', 'ct'), cs = el('span', 'cs');
       b.append(cn, ct, cs);
       b.onclick = async () => {
         if (i === 0) { go('access'); renderAccess(); return; }
@@ -705,9 +722,29 @@ function renderContents() {
         if (unlocked(i)) openPart(i);
         else toast(access || isAdminUser() ? 'This part opens when you finish the one before it.' : 'This book opens once your payment is confirmed.');
       };
-      list.append(b); rows[i] = { b, ct, cs };
+      (p.no ? chl : list).append(b); rows[i] = { b, ct, cs };
     });
+    /* one row on the contents page opens the page that lists all the chapters */
+    const cb = el('button', 'row'); cb.type = 'button';
+    const ccn = el('span', 'cn', pad2(PARTS.filter((x) => !x.no).length)), cct = el('span', 'ct', 'Chapters'), ccs = el('span', 'cs');
+    cb.append(ccn, cct, ccs);
+    cb.onclick = async () => {
+      if (!full && loadP) await loadP;
+      if (!PARTS.some((x) => x.no)) { toast(access || isAdminUser() ? 'Chapters will appear here as they are published.' : 'This book opens once your payment is confirmed.'); return; }
+      go('chapters');
+    };
+    list.append(cb); rows.chap = { b: cb, cs: ccs };
     list.dataset.key = key;
+  }
+  if (rows.chap) {
+    const nch = PARTS.filter((x) => x.no).length;
+    let st = '';
+    if (!loaded) st = '';
+    else if (!nch) st = 'Soon';
+    else if (!unlocked(PARTS.findIndex((x) => x.no))) st = 'Locked';
+    else st = chaptersDone > 0 ? chaptersDone + ' read' : 'Open';
+    if (rows.chap.cs.textContent !== st) rows.chap.cs.textContent = st;
+    rows.chap.cs.className = 'cs ' + (chaptersDone > 0 ? 'read' : '');
   }
   const last = lastId();
   PARTS.forEach((p, i) => {
@@ -801,7 +838,8 @@ function renderAccess() {
 }
 
 /* ================= reading: real pages. Each page is filled with whole sentences, so no word is ever cut ================= */
-const RD = { pages: [], idx: 0, pid: null, key: '', waiting: false, special: false };
+const RD = { pages: [], idx: 0, pid: null, key: '', waiting: false, special: false, scroll: false, pos: null, restore: null };
+const SCROLL_MODE = true;   /* chapters scroll down like a normal page, no flipping */
 const stage = $('#stage'), probe = $('#probe'), mz = $('#mz');
 
 function fill(c, specs) {
@@ -810,7 +848,7 @@ function fill(c, specs) {
     if (s.t === 'kicker') c.append(el('p', 'kicker', s.x));
     else if (s.t === 'h2') c.append(el('h2', '', s.x));
     else if (s.t === 'orn') { const o = el('div', 'orn'); o.setAttribute('role', 'separator'); c.append(o); }
-    else if (s.t === 'p') c.append(el('p', (s.cont ? 'cont ' : '') + (s.more ? 'more' : ''), s.u.join(' ')));
+    else if (s.t === 'p') { const pe = el('p', (s.cont ? 'cont ' : '') + (s.more ? 'more' : ''), s.u.join(' ')); pe.dataset.pi = s.pi; c.append(pe); }
     else if (s.t === 'note') c.append(el('p', 'lockmsg', s.x));
     else if (s.t === 'ded') {
       const first = (s.p.paras[0] || '').split('\n');
@@ -896,26 +934,74 @@ function pageFor(pages, pos) {
   }
   return idx;
 }
-function layoutKey() { return probe.clientWidth + 'x' + probe.clientHeight + 'x' + rs.s; }
+function layoutKey() { return probe.clientWidth + 'x' + (RD.scroll ? 0 : probe.clientHeight) + 'x' + rs.s; }
+function allSpecs(p) {
+  return blocksOf(p).map((b) => b.t === 'p' ? { t: 'p', pi: b.pi, u: b.u, off: 0, cont: false, more: false } : b.t === 'orn' ? { t: 'orn', pi: b.pi } : { t: b.t, x: b.x });
+}
+/* scrolling: where is the reader now (paragraph + how far into it), and go back to a saved spot */
+function scrollPos(pg) {
+  const top = pg.scrollTop + 8; let hit = null;
+  const ps = pg.querySelectorAll('p[data-pi]');
+  for (const q of ps) { if (q.offsetTop <= top) hit = q; else break; }
+  if (!hit) return { pi: -1, off: 0 };
+  const frac = Math.max(0, Math.min(1, (pg.scrollTop - hit.offsetTop) / Math.max(1, hit.offsetHeight)));
+  return { pi: +hit.dataset.pi, off: Math.floor(frac * hit.textContent.length) };
+}
+function restoreScroll(pg, pos) {
+  if (!pos || pos.pi < 0) { pg.scrollTop = 0; return; }
+  const q = pg.querySelector('p[data-pi="' + pos.pi + '"]'); if (!q) { pg.scrollTop = 0; return; }
+  const frac = Math.min(1, pos.off / Math.max(1, q.textContent.length));
+  pg.scrollTop = Math.max(0, q.offsetTop + frac * q.offsetHeight - 4);
+}
+let scT = 0, svT = 0;
+function onScrollPage(pg) {
+  if (scT) return;
+  scT = requestAnimationFrame(() => {
+    scT = 0; if (!pg.isConnected) return;
+    RD.pos = scrollPos(pg); scrollControls(pg);
+    clearTimeout(svT); svT = setTimeout(savePos, 1200);
+  });
+}
+function scrollControls(pg) {
+  if (!pg) { const all = stage.querySelectorAll('.pg.scroll:not(.probe)'); pg = all[all.length - 1]; } if (!pg) return;
+  const max = pg.scrollHeight - pg.clientHeight;
+  const pr = max > 4 ? Math.max(0, Math.min(1, pg.scrollTop / max)) : 1;
+  $('#rProg').style.transform = 'scaleX(' + pr + ')';
+  $('#pageInfo').textContent = Math.round(pr * 100) + '%';
+  $('#prevBtn').style.visibility = 'hidden';
+  const nb = $('#nextBtn'), atEnd = pr >= 0.97;
+  if (!atEnd) $('#msg').textContent = '';
+  nb.hidden = false; nb.style.visibility = atEnd ? 'visible' : 'hidden';
+  nb.className = 'cta';
+  const nx = cur.part + 1;
+  if (isAdminUser() || finished(cur.part)) nb.textContent = nx < PARTS.length ? 'Next: ' + (PARTS[nx].title || PARTS[nx].label) : 'Back to contents';
+  else nb.textContent = 'Finish reading';
+}
 
 function makePages(p) {
-  RD.waiting = false; RD.special = false;
+  RD.waiting = false; RD.special = false; RD.scroll = false;
   if (!access && !isAdminUser()) { RD.special = true; return [{ specs: [{ t: 'note', x: 'This book opens once your payment is confirmed. Go back to Get access to send your request.' }], start: { pi: -1, off: 0 } }]; }
   if (!unlocked(cur.part)) { RD.special = true; return [{ specs: [{ t: 'note', x: 'This part opens when you finish the one before it.' }], start: { pi: -1, off: 0 } }]; }
   if (p.no && !p.paras.length && !full) { RD.waiting = true; RD.special = true; return [{ specs: [{ t: 'note', x: 'Opening your chapter…' }], start: { pi: -1, off: 0 } }]; }
   if (p.id === 'ded') { RD.special = true; return [{ specs: [{ t: 'ded', p }], start: { pi: -1, off: 0 } }]; }
   if (p.id === 'back') { RD.special = true; return [{ specs: [{ t: 'back' }], start: { pi: -1, off: 0 } }]; }
   if (!p.paras.length) { RD.special = true; return [{ specs: [{ t: 'h2', x: p.title || p.label }, { t: 'note', x: 'This part is being prepared. Check back soon.' }], start: { pi: -1, off: 0 } }]; }
+  if (SCROLL_MODE) { RD.scroll = true; return [{ specs: allSpecs(p), start: { pi: -1, off: 0 } }]; }
   return paginate(p);
 }
 function paintPage(i, dir) {
   RD.idx = i;
   const old = Array.from(stage.querySelectorAll('.pg:not(.probe)'));
-  const pg = el('div', 'pg' + (RD.special ? ' scroll' : ''));
+  const pg = el('div', 'pg' + (RD.special || RD.scroll ? ' scroll' : ''));
   const c = el('div', 'pgc'); fill(c, RD.pages[i].specs); pg.append(c);
   if (dir) pg.style.transform = 'translateX(' + (dir * 26) + 'px)';
   else pg.style.transition = 'none';
   stage.append(pg);
+  if (RD.scroll) {
+    c.append(el('div', 'orn'));
+    restoreScroll(pg, RD.restore); RD.pos = scrollPos(pg); RD.restore = null;
+    pg.addEventListener('scroll', () => onScrollPage(pg), { passive: true });
+  }
   stretch(c, i);
   old.forEach((o, k) => {
     if (!dir || k < old.length - 1) { o.remove(); return; }
@@ -939,6 +1025,8 @@ function stretch(c, i) {
   if (c.offsetHeight > H) c.style.lineHeight = '';
 }
 function controls(keepMsg) {
+  $('#prevBtn').style.visibility = ''; $('#nextBtn').style.visibility = '';
+  if (RD.scroll) { scrollControls(); return; }
   const n = RD.pages.length, i = RD.idx, p = PARTS[cur.part];
   $('#rProg').style.transform = 'scaleX(' + (n ? (i + 1) / n : 0) + ')';
   $('#pageInfo').textContent = RD.special ? '' : (i + 1) + ' / ' + n;
@@ -962,17 +1050,17 @@ function openPart(i, o) {
   cur = { part: i };
   $('#rTitle').textContent = p.title || p.label;
   if (unlocked(i)) { flushTime(); tickId = p.id; tickAt = Date.now(); }
-  const saved = (o.keep && !RD.waiting && RD.pages[RD.idx]) ? RD.pages[RD.idx].start : (posMap()[pkey(p)] || null);
+  const saved = (o.keep && !RD.waiting && RD.pages[RD.idx]) ? ((RD.scroll && RD.pos) ? RD.pos : RD.pages[RD.idx].start) : (posMap()[pkey(p)] || null);
   if (view !== 'reader') go('reader', !!o.replace);
   RD.pid = p.id;
-  RD.pages = makePages(p); RD.key = layoutKey();
+  RD.pages = makePages(p); RD.key = layoutKey(); RD.restore = saved;
   paintPage(pageFor(RD.pages, saved), 0);
   resumeTune();
 }
 function relayout() {
   if (view !== 'reader' || RD.waiting || !PARTS[cur.part]) return;
-  const pos = RD.pages[RD.idx] ? RD.pages[RD.idx].start : null;
-  RD.pages = makePages(PARTS[cur.part]); RD.key = layoutKey();
+  const pos = RD.pages[RD.idx] ? ((RD.scroll && RD.pos) ? RD.pos : RD.pages[RD.idx].start) : null;
+  RD.pages = makePages(PARTS[cur.part]); RD.key = layoutKey(); RD.restore = pos;
   paintPage(pageFor(RD.pages, pos), 0);
 }
 function onPrev() { if (RD.idx > 0) paintPage(RD.idx - 1, -1); }
@@ -1021,6 +1109,7 @@ async function finish() {
 $('#coverBtn').addEventListener('click', openBook);
 $('#openBtn').addEventListener('click', openBook);
 $('#cBack').addEventListener('click', back);
+$('#chBack').addEventListener('click', back);
 $('#aBack').addEventListener('click', back);
 $('#rBack').addEventListener('click', back);
 $('#prevBtn').addEventListener('click', onPrev);
@@ -1028,17 +1117,18 @@ $('#nextBtn').addEventListener('click', onNext);
 $('#homeLink').addEventListener('click', (e) => { if (EMBED) { e.preventDefault(); toParent({ t: 'close' }); } });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (view !== 'shelf') back(); return; }
-  if (view !== 'reader' || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
+  if (view !== 'reader' || RD.scroll || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
   if (e.key === 'ArrowRight' || e.key === 'PageDown') onNext(); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') onPrev();
 });
 let tx = 0, ty = 0, tt = 0;
 stage.addEventListener('touchstart', (e) => { if (e.touches.length !== 1) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now(); }, { passive: true });
 stage.addEventListener('touchend', (e) => {
+  if (RD.scroll) return;
   const t = e.changedTouches[0]; const dx = t.clientX - tx, dy = t.clientY - ty;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - tt < 700) { if (dx < 0) onNext(); else onPrev(); }
 }, { passive: true });
 stage.addEventListener('click', (e) => {
-  if (RD.special || String(window.getSelection && window.getSelection()).length) return;
+  if (RD.special || RD.scroll || String(window.getSelection && window.getSelection()).length) return;
   const r = stage.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width;
   if (x < 0.2) onPrev(); else if (x > 0.8) onNext();
 });
@@ -1117,7 +1207,7 @@ function startTune(id) {
     if (!AC || !window.fetch) { plain(); }
     else {
       const ctx = new AC();
-      const master = ctx.createGain(); master.gain.value = 0.4; master.connect(ctx.destination);
+      const master = ctx.createGain(); master.gain.value = 1; master.connect(ctx.destination);
       let loop = null, dead = false;
       const me = {
         id,
