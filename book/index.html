@@ -3,296 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1c0b11">
 <title>The Burden of Being Created</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0f0d10; --fg:#F6E7CF; --muted:#BDB09C; --accent:#D9B26B;
-  --burg:#1c0b11; --card:#17121a; --line:rgba(217,178,107,.26);
-  --h:min(340px,46dvh); --w:calc(var(--h) * 0.66); --d:12px;
+  --bg:#1c0b11; --gold:#d2ac66; --cream:#efe4cf; --mut:#a88f6e; --rule:#8a6d43;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  --h:min(340px,44dvh); --w:calc(var(--h) * 0.66); --d:12px;
+  --serif:'Times New Roman',Tinos,'Liberation Serif',Times,serif;
   color-scheme:dark;
 }
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#13100C;color:var(--cream);
+  font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+[hidden]{display:none!important}
 
-/* ---------- shelf: one screen, no scrolling ---------- */
-.shelf{height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;
-  padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:max(14px,env(safe-area-inset-bottom,0px));
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);max-width:980px;width:100%;margin:0 auto}
-.top a{color:var(--muted);text-decoration:none}
-.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;min-height:0}
-@media(min-width:760px){.stage{flex-direction:row;gap:64px;text-align:left}}
+/* ---------- screens: each one is its own full screen and slides smoothly ---------- */
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;
+  visibility:hidden;pointer-events:none;will-change:transform,opacity;
+  transition:transform .34s cubic-bezier(.22,.8,.24,1),opacity .34s ease,visibility 0s linear .34s}
+.scr.on{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+.scr.before{transform:translateX(-14%);opacity:0}
+.scr.after{transform:translateX(100%);opacity:0}
+.noanim .scr,.noanim .scr *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.scr{transition-duration:.01s}}
 
+.hdr{flex:none;display:flex;align-items:center;gap:12px;
+  padding:calc(var(--sat) + 12px) calc(var(--sar) + 16px) 12px calc(var(--sal) + 16px)}
+.hdr h1{flex:1;margin:0;text-align:center;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.hdr .sp{width:40px;flex:none}
+.ibtn{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;
+  background:rgba(255,255,255,.07);border:1px solid rgba(239,228,207,.14)}
+.ibtn:active{background:rgba(255,255,255,.14)}
+
+/* ---------- shelf ---------- */
+#s-shelf{background:radial-gradient(120% 55% at 50% 0%,rgba(210,172,102,.14),transparent 62%),#1c0b11;
+  padding:var(--sat) calc(var(--sar) + 16px) var(--sab) calc(var(--sal) + 16px);
+  display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:980px;width:100%;margin:0 auto;padding-top:14px}
+.top a{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#E8C674;text-decoration:none;padding:6px 0}
+#who:not(:empty){font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#E8C674;
+  border:1px solid rgba(232,178,58,.35);border-radius:999px;padding:6px 12px;background:rgba(232,178,58,.08);max-width:50vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage0{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;min-height:0}
+@media(min-width:760px){.stage0{flex-direction:row;gap:64px}}
 .scene{position:relative;width:var(--w);height:var(--h);perspective:1800px;flex:none}
 .scene::after{content:"";position:absolute;left:6%;right:6%;bottom:-16px;height:22px;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(3px);z-index:-1}
-.tapbtn{all:unset;display:block;width:100%;height:100%;cursor:pointer}
-.tapbtn:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
+.tapbtn{display:block;width:100%;height:100%}
+.tapbtn:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
 .book3d{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:spin 18s linear infinite}
-@keyframes spin{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
-.book3d.still{animation:none;transform:rotateY(0deg);transition:transform .5s ease}
+@keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.book3d.still{animation:none;transform:rotateY(0);transition:transform .5s ease}
 .face{position:absolute;left:0;top:0;width:var(--w);height:var(--h);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:2px 4px 4px 2px}
-.face img{width:100%;height:100%;object-fit:cover;display:block}
-.face::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(100deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 30%,rgba(0,0,0,0) 72%,rgba(0,0,0,.22) 100%)}
-.front{transform:translateZ(calc(var(--d) / 2));transform-origin:left center;transition:transform .9s cubic-bezier(.4,.1,.3,1)}
-.back{transform:rotateY(180deg) translateZ(calc(var(--d) / 2))}
-.book3d.open .front{transform:translateZ(calc(var(--d) / 2)) rotateY(-100deg)}
-.spine{position:absolute;top:0;left:50%;width:var(--d);height:100%;margin-left:calc(var(--d) / -2);
-  background:linear-gradient(90deg,#120709,#3b1a24 45%,#1d0b11 100%);
-  transform:translateX(calc(var(--w) / -2)) rotateY(-90deg)}
-.pages{position:absolute;top:1%;left:50%;width:calc(var(--d) - 2px);height:98%;margin-left:calc((var(--d) - 2px) / -2);
-  background:repeating-linear-gradient(90deg,#f2e7cd 0 1px,#d6c399 1px 2px);
-  box-shadow:inset 0 0 3px rgba(80,55,25,.45);
-  transform:translateX(calc(var(--w) / 2 - 1px)) rotateY(90deg)}
+.face img{width:100%;height:100%;object-fit:cover;display:block;box-shadow:0 16px 34px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,.14),rgba(255,255,255,0) 30%,rgba(0,0,0,0) 72%,rgba(0,0,0,.22))}
+.front{transform:translateZ(calc(var(--d)/2));transform-origin:left center;transition:transform .9s cubic-bezier(.4,.1,.3,1)}
+.back{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+.book3d.open .front{transform:translateZ(calc(var(--d)/2)) rotateY(-100deg)}
+.spine{position:absolute;top:0;left:50%;width:var(--d);height:100%;margin-left:calc(var(--d)/-2);background:linear-gradient(90deg,#120709,#3b1a24 45%,#1d0b11);transform:translateX(calc(var(--w)/-2)) rotateY(-90deg)}
+.pages{position:absolute;top:1%;left:50%;width:calc(var(--d) - 2px);height:98%;margin-left:calc((var(--d) - 2px)/-2);
+  background:repeating-linear-gradient(90deg,#f2e7cd 0 1px,#d6c399 1px 2px);box-shadow:inset 0 0 3px rgba(80,55,25,.45);transform:translateX(calc(var(--w)/2 - 1px)) rotateY(90deg)}
+@media (prefers-reduced-motion:reduce){.book3d{animation:none}}
+.info{max-width:440px;width:100%;text-align:center}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#E8B23A;margin:0 0 10px}
+.info h1{font-weight:700;font-size:28px;line-height:1.15;letter-spacing:-.01em;color:#f5f7f2;margin:0}
+.sub{color:#CDBB98;font-size:15px;margin:10px 0 0}
+.by{color:#CDBB98;font-size:14px;margin:6px 0 0}
+.by b{color:#f5f7f2;font-weight:600}
+.hint{display:inline-block;margin:16px 0 0;padding:7px 14px;border-radius:999px;background:rgba(232,178,58,.10);color:#F0CB6E;font-size:12px;letter-spacing:.02em}
+.hint:empty{display:none}
+.openbtn{display:block;margin:14px auto 0;padding:13px 28px;border-radius:999px;background:linear-gradient(#F3CC6A,#E8B23A);color:#1A1405;font:600 15px Inter,system-ui,sans-serif;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px rgba(0,0,0,.25)}
+.openbtn:disabled{opacity:.6}
+.foot{max-width:980px;width:100%;margin:0 auto;padding:10px 0 14px;font-size:11px;color:#7D6D50;text-align:center}
 
-.info{max-width:440px;width:100%}
-.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
-h1{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(28px,6vw,40px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
-.sub{font-family:Fraunces,Georgia,serif;font-style:italic;color:var(--muted);margin:0 0 6px;font-size:17px}
-.by{font-size:14px;color:var(--muted);margin:0 0 16px}
-.by b{color:var(--fg);font-weight:500}
-.hint{font-size:14px;color:var(--accent);margin:0;letter-spacing:.04em}
-.foot{max-width:980px;width:100%;margin:0 auto;font-size:12px;color:var(--muted);text-align:center}
+/* ---------- contents ---------- */
+.list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:6px calc(var(--sar) + 16px) calc(var(--sab) + 28px) calc(var(--sal) + 16px)}
+.list>.in{max-width:640px;margin:0 auto}
+.row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 10px;padding:16px 16px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(60,22,36,.55);border:1px solid rgba(239,228,207,.12);
+  transition:transform .2s ease,border-color .2s ease,background-color .2s ease}
+.row:active{transform:scale(.985);border-color:rgba(239,228,207,.28)}
+.row .cn{font:500 12px Inter,system-ui,sans-serif;letter-spacing:.14em;color:var(--rule)}
+.row .ct{font-family:var(--serif);font-size:20px;line-height:1.25;color:#fff6e4;min-width:0;transition:opacity .3s ease}
+.row .cs{font:500 10px Inter,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);white-space:nowrap;min-width:1ch}
+.row .cs.read{color:var(--gold)}
+.row .cs.go{color:#F0CB6E}
+.row.lk .ct{opacity:.5}
+.row.lk .cs{opacity:.75}
+
+/* ---------- access ---------- */
+.abody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:8px calc(var(--sar) + 22px) calc(var(--sab) + 36px) calc(var(--sal) + 22px)}
+.access{max-width:520px;margin:0 auto;text-align:center}
+.access .kicker{font:600 11px Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin:8px 0 8px}
+.access h2{font:400 28px/1.15 var(--serif);color:#fff6e4;margin:0 0 16px}
+.access p{font-size:15px;line-height:1.6;color:var(--mut);margin:0 0 12px}
+.access .money{color:var(--cream);font-size:16px}
+.tiers{display:flex;justify-content:center;gap:14px;margin:14px 0 14px}
+.tier{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:120px;padding:12px 14px;border-radius:16px;border:1px solid rgba(239,228,207,.14);background:rgba(255,255,255,.04)}
+.tier.on{border-color:var(--gold);background:rgba(210,172,102,.1)}
+.tier .tn{font:600 10px Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.tier .tp{font:400 24px var(--serif);color:var(--cream)}
+.phones{display:grid;gap:8px;margin:12px 0}
+.phone{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:12px 16px;border-radius:16px;border:1px solid rgba(239,228,207,.14);background:rgba(255,255,255,.05)}
+.phone .pn{font:600 11px Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.phone .pv{font:500 21px var(--serif);letter-spacing:.04em;color:var(--cream)}
+.phone .pa{font-size:12px;color:var(--mut)}
+form.req{display:grid;gap:6px;margin:16px 0 0;text-align:left}
+form.req label{display:block;font:500 11px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-top:8px}
+form.req input{width:100%;background:transparent;border:0;border-bottom:1px solid #5b4630;color:var(--cream);padding:9px 2px;font:inherit;font-size:16px;border-radius:0}
+form.req input:focus{outline:0;border-bottom-color:var(--gold)}
+form.req input::placeholder{color:#6f5a3c}
+.btn{display:block;width:100%;margin-top:18px;padding:14px 22px;border-radius:999px;background:var(--cream);color:#1D1914;font:600 15px Inter,system-ui,sans-serif}
+.btn.gold{background:linear-gradient(#F3CC6A,#E8B23A);color:#1A1405}
+.btn:disabled{opacity:.55}
 
 /* ---------- reader ---------- */
-.reader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;
-  height:100dvh;overflow:hidden;
-  padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:max(18px,env(safe-area-inset-bottom,0px));
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.rtop{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:640px;width:100%;margin:0 auto 12px;font-size:14px}
-.rtop button{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:6px 0;white-space:nowrap}
-.rtop button:hover{color:var(--accent)}
-#rTitle{font-family:Fraunces,Georgia,serif;color:var(--accent);text-align:center;flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.paper{flex:1;min-height:0;width:100%;max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:8px;
-  padding:26px 24px;overflow-y:auto;font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.75;-webkit-overflow-scrolling:touch}
-.paper .kicker{font-family:Inter,system-ui,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
-.paper h2{font-weight:400;font-size:30px;line-height:1.15;margin:0 0 20px;text-wrap:balance}
-.paper p{margin:0 0 16px;overflow-wrap:anywhere}
-.orn{text-align:center;color:var(--accent);letter-spacing:.4em;margin:20px 0}
-.lockmsg{font-family:Inter,system-ui,sans-serif;font-size:16px;color:var(--muted);text-align:center;padding:40px 8px;line-height:1.6}
-.access{font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.6}
-.access p{color:var(--muted)}
-.access .money{color:var(--fg);font-size:17px}
-form.req{display:grid;gap:12px;margin:18px 0 0}
-form.req label span{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--fg);font:inherit;font-size:15px}
-input:focus{outline:2px solid var(--accent);outline-offset:1px}
-.btn{background:var(--fg);color:var(--burg);border:0;border-radius:999px;padding:14px 22px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;width:100%}
-.pv{margin-top:26px;padding-top:14px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
-.pv button{background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;margin:6px 6px 0 0}
-.rnav{max-width:640px;width:100%;margin:12px auto 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.rnav button{background:var(--fg);color:var(--burg);border:0;border-radius:999px;padding:11px 18px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
-.rnav button:disabled{opacity:.3;cursor:default}
-.rnav button.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
-#pageInfo{font-size:13px;color:var(--muted);text-align:center}
-.finishRow{max-width:640px;width:100%;margin:12px auto 0;text-align:center}
-.finish{background:var(--accent);color:var(--burg);border:0;border-radius:999px;padding:14px 28px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;width:100%}
-#msg{font-size:15px;color:var(--muted);margin:10px 0 0;min-height:1em}
-#contents{position:absolute;left:16px;right:16px;top:64px;max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;z-index:5;box-shadow:0 30px 60px -20px #000}
-.citem{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--fg);font:inherit;padding:13px 10px;text-align:left;cursor:pointer}
-.citem:last-child{border-bottom:0}
-.citem:disabled{color:var(--muted);cursor:not-allowed}
-.ct{font-family:Fraunces,Georgia,serif;font-size:17px}
-.cs{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-.cs.read{color:var(--accent)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--fg);color:var(--burg);padding:12px 18px;border-radius:999px;font-size:14px;transition:transform .35s;z-index:60;max-width:90vw;text-align:center}
-.toast.show{transform:translate(-50%,0)}
+#s-reader{--rbg:#1c0b11;--rtx:#efe4cf;--racc:#d2ac66;--rmut:#a88f6e;--rrule:#8a6d43;--fs:20px;--padx:18px;--pady:12px;
+  background:var(--rbg);color:var(--rtx);transition-property:transform,opacity,background-color}
+#s-reader.sepia{--rbg:#f3ead3;--rtx:#3a2e20;--racc:#8a5a2b;--rmut:#7a6a55;--rrule:#b59a6e}
+#s-reader.light{--rbg:#fbfaf6;--rtx:#1d1b18;--racc:#7a5c2e;--rmut:#7d776d;--rrule:#c9bfae}
+.rbar{flex:none;display:flex;align-items:center;gap:10px;margin:calc(var(--sat) + 10px) calc(var(--sar) + 12px) 0 calc(var(--sal) + 12px);padding:5px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(42,18,27,.6);border:1px solid rgba(239,228,207,.14)}
+.rbar .ibtn{width:40px;height:40px;border:0;background:rgba(255,255,255,.08);font-size:17px}
+.rbar .aa{font:600 13px Inter,system-ui,sans-serif;letter-spacing:.02em}
+#rTitle{flex:1;min-width:0;text-align:center;font:500 11px Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-reader.sepia .rbar,#s-reader.light .rbar{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.55));border-color:rgba(0,0,0,.08)}
+#s-reader.sepia .rbar .ibtn,#s-reader.light .rbar .ibtn{background:rgba(0,0,0,.05);color:var(--rtx)}
+#s-reader.sepia #rTitle,#s-reader.light #rTitle{color:var(--racc)}
+.rprog{flex:none;height:3px;margin:8px calc(var(--sar) + 18px) 0 calc(var(--sal) + 18px);border-radius:3px;background:rgba(127,127,127,.18);overflow:hidden}
+.rprog i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);transition:transform .3s ease;background:linear-gradient(90deg,rgba(122,42,64,.9),var(--racc))}
 
-@media (prefers-reduced-motion: reduce){ .book3d{animation:none} }
+.aapanel{position:absolute;z-index:20;left:50%;top:calc(var(--sat) + 66px);transform:translateX(-50%);width:min(340px,calc(100% - 32px));
+  max-height:calc(100% - var(--sat) - 90px);overflow:auto;padding:16px;border-radius:22px;display:grid;gap:14px;
+  background:rgba(36,15,23,.97);border:1px solid rgba(239,228,207,.14);box-shadow:0 18px 40px -14px rgba(0,0,0,.6);color:#efe4cf}
+#s-reader.sepia .aapanel{background:rgba(250,243,226,.98);color:#3a2e20}
+#s-reader.light .aapanel{background:rgba(255,255,255,.98);color:#1d1b18}
+.aarow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.aarow .sz{display:flex;gap:8px}
+.aapanel button{border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.1);border-radius:999px}
+.sz button{width:46px;height:36px;font:600 13px Inter,system-ui,sans-serif}
+.themes{display:flex;gap:8px}
+.sw{flex:1;height:42px;border:2px solid transparent!important;border-radius:14px!important;font:600 12px Inter,system-ui,sans-serif}
+.sw.on{border-color:#d2ac66!important}
+.sw-d{background:#1D1914!important;color:#efe4cf!important}
+.sw-s{background:#f3ead3!important;color:#3a2e20!important}
+.sw-l{background:#fbfaf6!important;color:#1d1b18!important;border-color:#d8d0bf!important}
+.aatunes{display:grid;gap:8px;font-size:13px}
+.tunes{display:flex;flex-wrap:wrap;gap:8px}
+.tn2{padding:8px 14px;font:500 12px Inter,system-ui,sans-serif;transition:background .2s ease,color .2s ease}
+.aapanel .tn2.on{background:var(--racc);color:#1c0b11;border-color:transparent}
+
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;margin-top:6px}
+.pg{position:absolute;inset:0;overflow:hidden;
+  padding:var(--pady) calc(var(--padx) + var(--sar)) var(--pady) calc(var(--padx) + var(--sal));
+  opacity:0;transform:translateX(26px);transition:opacity .26s ease,transform .26s ease}
+.pg.in{opacity:1;transform:none}
+.pg.out-l{opacity:0;transform:translateX(-26px)}
+.pg.out-r{opacity:0;transform:translateX(26px)}
+.pg.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pg.probe{visibility:hidden;pointer-events:none;transition:none;opacity:0;transform:none}
+.pgc{max-width:640px;margin:0 auto;display:flow-root;font-family:var(--serif);font-size:var(--fs);line-height:1.62;color:var(--rtx);
+  text-align:justify;text-align-last:left;text-justify:inter-word;hyphens:none;-webkit-hyphens:none;word-break:normal;overflow-wrap:break-word;letter-spacing:0;word-spacing:0}
+.pgc p.kicker,.pgc h2,.pgc p.lockmsg,.pgc .ded p,.pgc .ded h2{text-align-last:center}
+.pgc p{margin:0 0 .72em}
+.pgc p.more{text-align-last:justify}
+.pgc>*:last-child{margin-bottom:0}
+.pgc p.kicker{font:600 11px Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--racc);text-align:center;margin:6px 0 10px}
+.pgc h2{font-weight:400;font-size:calc(var(--fs) * .9);letter-spacing:.28em;text-transform:uppercase;color:var(--racc);text-align:center;margin:0 0 26px;line-height:1.4}
+.pgc h2::after{content:"";display:block;width:56px;height:1px;background:var(--rrule);margin:14px auto 0}
+.pgc .orn{display:block;height:1px;width:84px;margin:1.5em auto;background:linear-gradient(90deg,transparent,var(--rrule),transparent)}
+.pgc p.lockmsg{text-align:center;color:var(--rmut);font-style:italic;padding:40px 10px}
+.pgc .ded{text-align:center;padding-top:8vh}
+.pgc .dedk{font:600 12px Inter,system-ui,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:var(--racc);margin:0 0 16px}
+.pgc .dedrule{display:block;width:56px;height:1px;background:var(--rrule);margin:0 auto 26px}
+.pgc .dedn{font-weight:700;font-size:34px;letter-spacing:0;text-transform:none;color:var(--racc);line-height:1.2;margin:0 0 28px}
+.pgc .dedn::after{content:none}
+.pgc .dedb{font-size:1.05em;line-height:1.7;white-space:pre-line;margin:0 0 36px;text-align:center}
+.pgc .dedc{font-style:italic;text-align:center;margin:0}
+.pgc .backimg{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;object-fit:contain}
+
+.rfoot{position:relative;flex:none;padding:6px calc(var(--sar) + 16px) calc(var(--sab) + 12px) calc(var(--sal) + 16px)}
+/* the message floats above the buttons so showing it never changes the page size */
+#msg{position:absolute;left:calc(var(--sal) + 16px);right:calc(var(--sar) + 16px);bottom:100%;margin:0 auto 6px;max-width:520px;padding:10px 14px;border-radius:16px;text-align:center;font-size:13px;line-height:1.5;
+  color:var(--rtx);background:var(--rbg);border:1px solid var(--rrule);box-shadow:0 10px 26px -10px rgba(0,0,0,.55);z-index:5}
+#msg:empty{display:none}
+.rnav{max-width:520px;height:42px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rnav .ibtn{border-color:rgba(127,127,127,.3);background:rgba(127,127,127,.12);color:var(--rtx)}
+.rnav .ibtn:disabled{opacity:.3}
+#pageInfo{flex:1;text-align:center;font:500 10px Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--rmut)}
+.rnav .cta{flex:none;max-width:68%;height:40px;padding:0 20px;display:block;line-height:40px;border-radius:999px;background:var(--racc);color:var(--rbg);font:600 13px Inter,system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 24px);transform:translate(-50%,160px);background:var(--cream);color:#1c0b11;padding:12px 18px;border-radius:999px;font-size:14px;
+  transition:transform .35s;z-index:60;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 
-<style>
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#who:not(:empty){font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#a89a86;border:1px solid rgba(201,169,110,.35);border-radius:999px;padding:6px 12px;background:rgba(201,169,110,.06);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#contents{padding:4px 0}
-#contents #clist{display:flex;flex-direction:column}
-#contents .citem{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid rgba(201,169,110,.14);padding:11px 2px;text-align:left;color:inherit;font:inherit;cursor:pointer}
-#contents .citem:disabled{cursor:default;opacity:.45}
-#contents .ct{font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#e9dfcc}
-#contents .cs{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a7d6c;white-space:nowrap}
-#contents .cs.read{color:#c9a96e}
-.tiers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
-.tier{background:transparent;border:1px solid rgba(201,169,110,.25);border-radius:14px;padding:12px;text-align:left;color:#e9dfcc;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit}
-.tier.on{border-color:#c9a96e;background:rgba(201,169,110,.08)}
-.tier .tn{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a89a86}
-.tier .tp{font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#e9dfcc}
-.paper,.paper p,.paper h2,.rtop,.lockmsg,#contents .ct{font-family:'EB Garamond',Georgia,serif}
-.reader .paper{height:auto !important;max-height:none !important;flex:none !important;overflow:visible !important;padding:20px 18px !important}
-.paper h2{font-size:24px;font-weight:500;margin:0 0 12px;color:#f1e7d3}
-.paper .kicker{font-size:9.5px;letter-spacing:.24em;margin-bottom:4px}
-.paper p{font-size:17px;line-height:1.62;margin:0 0 12px;color:#e6dccb}
-.paper .orn{font-size:13px;margin:16px 0}
-.lockmsg{font-style:italic;font-size:16px;padding:14px 6px;line-height:1.5}
-.access{font-family:Inter,system-ui,sans-serif;font-size:13px;line-height:1.5}
-.access p{font-size:13px;color:#a89a86}
-.access .money{font-size:14px;color:#f1e7d3}
-.tiers{gap:8px;margin:10px 0 4px}
-.tier{padding:9px 10px;border-radius:12px}
-.tier .tn{font-size:9px}
-.tier .tp{font-size:16px}
-.paper label{font-family:Inter,system-ui,sans-serif;font-size:12px;color:#a89a86}
-.paper input{font-family:Inter,system-ui,sans-serif;font-size:14px;padding:9px 12px}
-.btn{font-size:14px;padding:11px 16px}
-.rtop{font-size:15px}
-.rtop button{font-size:14px}
-.rnav button{font-size:13px;padding:9px 16px}
-#contents .ct{font-size:15px}
-#contents .cs{font-size:9px}
-[hidden]{display:none !important}
-/* Dedication page */
-.paper .ded{text-align:center;padding-top:56px}
-.paper .dedk{text-align:center;font-size:13px;letter-spacing:.42em;text-transform:uppercase;color:#d2ac66;margin:0 0 16px}
-.paper .dedrule{display:block;width:56px;height:1px;background:#8a6d43;margin:0 auto 30px}
-.paper h2.dedn{font-size:40px;font-weight:700;letter-spacing:.005em;text-transform:none;color:#d2ac66;line-height:1.2;margin:0 0 34px}
-.paper h2.dedn::after{content:none}
-.paper .dedb{text-align:center;font-size:21px;line-height:1.7;color:#efe4cf;white-space:pre-line;margin:0 0 44px}
-.paper .dedc{text-align:center;font-size:19px;font-style:italic;color:#efe4cf;margin:0}
-/* Back cover: whole, fitted, not cropped */
-.paper .backimg{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 210px);object-fit:contain}
-/* Contents: full-screen sheet that slides up */
-#contents{position:fixed !important;inset:0 !important;left:0 !important;right:0 !important;top:0 !important;z-index:60 !important;background:#1D1914 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;max-width:none !important;margin:0 !important;padding:0 !important;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
-#contents.show{transform:none;opacity:1}
-.cthead{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px 16px;background:#1D1914;border-bottom:1px solid rgba(201,169,110,.2)}
-.cthead span{font-family:Inter,system-ui,sans-serif;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#d2ac66}
-.cthead button{background:none;border:0;color:#a88f6e;font:12px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:6px 0}
-#clist{display:flex;flex-direction:column;padding:6px 22px 48px;max-width:640px;margin:0 auto;width:100%;box-sizing:border-box}
-#contents .citem{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid rgba(201,169,110,.14);padding:22px 0;text-align:left;color:#efe4cf;font:inherit;cursor:pointer;transition:background .25s ease}
-#contents .citem:disabled{cursor:default;opacity:.4}
-#contents .citem:not(:disabled):active{background:rgba(210,172,102,.06)}
-#contents .cn{font-family:Inter,system-ui,sans-serif;font-size:12px;letter-spacing:.14em;color:#8a6d43}
-#contents .ct{font-family:'Times New Roman',Tinos,'Liberation Serif',Times,serif;font-size:22px;line-height:1.25;color:#efe4cf}
-#contents .citem:not(:disabled) .ct{color:#fff6e4}
-#contents .cs{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a6d43;white-space:nowrap}
-#contents .cs.read{color:#d2ac66}
-/* Reading pages: dark burgundy ground, gold small capitals, cream Times-style text */
-.reader{background:#1D1914 !important}
-.rtop{max-width:none;margin:0;padding:14px 18px 6px;font-family:'Times New Roman',Tinos,'Liberation Serif',Times,serif}
-.rtop button{font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a88f6e;padding:4px 0}
-#rTitle{color:#d2ac66;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
-.reader .paper{background:transparent !important;border:0 !important;box-shadow:none !important;padding:34px 26px 12px !important;max-width:640px;margin:0 auto;overflow:visible !important}
-.paper,.paper p,.paper h2,.lockmsg,#contents .ct{font-family:'Times New Roman',Tinos,'Liberation Serif',Times,serif}
-.paper .kicker{text-align:center;color:#d2ac66;font-size:12px;letter-spacing:.3em;margin:0 0 10px}
-.paper h2{text-align:center;color:#d2ac66;font-size:15px;letter-spacing:.3em;text-transform:uppercase;font-weight:400;margin:0 0 30px;line-height:1.4}
-.paper h2::after{content:"";display:block;width:56px;height:1px;background:#8a6d43;margin:14px auto 0}
-.paper p{font-size:18px;line-height:1.75;color:#efe4cf;margin:0 0 18px;text-align:left}
-.paper .orn{text-align:center;color:#8a6d43;letter-spacing:.2em;font-size:14px;margin:26px 0}
-.lockmsg{color:#a88f6e;font-size:17px;font-style:italic;text-align:center;padding:40px 10px}
-.access p{font-size:17px;color:#a88f6e;text-align:center}
-.access .money{color:#efe4cf;font-size:18px}
-.tiers{display:flex;justify-content:center;gap:28px;margin:18px 0 12px}
-.tier{background:none;border:0;border-bottom:1px solid #5b4630;border-radius:0;padding:6px 4px 8px;min-width:110px;align-items:center}
-.tier.on{border-bottom-color:#d2ac66;background:none}
-.tier .tn{font-family:Inter,system-ui,sans-serif;font-size:9px;letter-spacing:.2em;color:#a88f6e}
-.tier .tp{font-size:24px;color:#efe4cf}
-.paper label{font-family:Inter,system-ui,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a88f6e;display:block;margin:10px 0 0}
-.paper input{background:transparent;border:0;border-bottom:1px solid #5b4630;border-radius:0;color:#efe4cf;padding:8px 2px;width:100%;box-sizing:border-box;font-size:16px}
-.paper input::placeholder{color:#6f5a3c}
-.btn{background:#efe4cf;color:#1D1914;border-radius:999px}
-.rnav{padding:0 14px 14px;max-width:640px}
-.rnav button{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-.rnav button:not(.alt){background:#d2ac66;color:#1D1914}
-.rnav button.alt{background:transparent;border:1px solid #5b4630;color:#d2ac66}
-#pageInfo{font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8a6d43}
-/* Opening shelf: matches the home screen */
-body{background:#13100C !important}
-.shelf{background:radial-gradient(120% 55% at 50% 0%, rgba(210,172,102,.14), transparent 62%),#1c0b11 !important;font-family:Inter,system-ui,sans-serif !important}
-.shelf .top a{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#E8C674}
-#who:not(:empty){border-color:rgba(232,178,58,.35);color:#E8C674;background:rgba(232,178,58,.08)}
-.shelf .info{text-align:center}
-.shelf .info .eyebrow{color:#E8B23A;font-size:11px;letter-spacing:.24em;text-transform:uppercase;margin:0 0 10px}
-.shelf .info h1{font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:28px;line-height:1.15;letter-spacing:-.01em;color:#f5f7f2;margin:0}
-.shelf .info .sub{font-family:Inter,system-ui,sans-serif;font-style:normal;color:#CDBB98;font-size:15px;margin:10px 0 0}
-.shelf .info .by{color:#CDBB98;font-size:14px;margin:6px 0 0}
-.shelf .info .by b{color:#f5f7f2;font-weight:600}
-.shelf .hint{display:inline-block;margin:16px 0 0;padding:7px 14px;border-radius:999px;background:rgba(232,178,58,.10);color:#F0CB6E;font-size:12px;letter-spacing:.02em}
-.shelf .hint:empty{display:none}
-.openbtn{display:inline-block;margin:14px 0 0;padding:13px 28px;border:0;border-radius:999px;background:linear-gradient(#F3CC6A,#E8B23A);color:#1A1405;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px -10px rgba(232,178,58,.6)}
-.openbtn:disabled{opacity:.6;cursor:default}
-.shelf .foot{color:#7D6D50;font-size:11px}
-/* Reading view: one long scroll, progress bar, themes and text size, like the pieces */
-.reader{--rbg:#1c0b11;--rtx:#efe4cf;--racc:#d2ac66;--rmut:#a88f6e;--rrule:#8a6d43;--fs:19px;position:fixed !important;inset:0 !important;display:block;overflow-y:auto !important;background:var(--rbg) !important;color:var(--rtx);-webkit-overflow-scrolling:touch}
-.reader.sepia{--rbg:#f3ead3;--rtx:#3a2e20;--racc:#8a5a2b;--rmut:#7a6a55;--rrule:#b59a6e}
-.reader.light{--rbg:#fbfaf6;--rtx:#1d1b18;--racc:#7a5c2e;--rmut:#7d776d;--rrule:#c9bfae}
-.pbar{position:fixed;left:0;right:0;top:0;height:3px;background:#E8B23A;transform-origin:0 50%;transform:scaleX(0);z-index:80;transition:transform .12s linear}
-.rtop{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px;background:var(--rbg);max-width:none !important;margin:0 !important}
-.rtop>button{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1px solid rgba(127,127,127,.3);background:transparent;color:var(--rtx);cursor:pointer;display:grid;place-items:center;font:600 13px Inter,system-ui,sans-serif;padding:0}
-.rbook{flex:1;min-width:0;text-align:center;font-family:Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--rmut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aapanel{position:sticky;top:68px;z-index:29;width:min(340px,calc(100% - 32px));margin:0 auto;padding:14px 16px;border-radius:18px;background:var(--rbg);border:1px solid rgba(127,127,127,.25);box-shadow:0 18px 40px -18px rgba(0,0,0,.6);display:grid;gap:14px;font-family:Inter,system-ui,sans-serif}
-.aarow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--rtx)}
-.aarow .sz{display:flex;gap:8px}
-.aarow .sz button{width:42px;height:34px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:transparent;color:var(--rtx);cursor:pointer;font:600 13px Inter,system-ui,sans-serif}
-.themes{display:flex;gap:10px}
-.sw{flex:1;height:42px;border-radius:12px;border:2px solid transparent;cursor:pointer;font:500 12px Inter,system-ui,sans-serif}
-.sw.on{border-color:#d2ac66}
-.sw-d{background:#1D1914;color:#efe4cf}.sw-s{background:#f3ead3;color:#3a2e20}.sw-l{background:#fbfaf6;color:#1d1b18;border-color:#d8d0bf}
-.sw.on.sw-l{border-color:#8a5a2b}
-.paper{max-width:640px;margin:0 auto;padding:26px 22px 8px !important;background:transparent !important;border:0 !important;box-shadow:none !important;overflow:visible !important}
-.paper h2{color:var(--racc)}
-.paper .kicker{color:var(--racc)}
-.paper p{font-size:var(--fs);line-height:1.75;color:var(--rtx);text-align:justify;hyphens:auto;-webkit-hyphens:auto;margin:0 0 16px}
-.paper p.lead::first-letter{float:left;font-family:'Times New Roman',Tinos,'Liberation Serif',Times,serif;font-size:4.1em;line-height:.8;padding:6px 10px 0 0;color:var(--racc)}
-.paper .orn{color:var(--rrule)}
-.paper .lockmsg{color:var(--rmut)}
-.finishRow{max-width:640px;margin:0 auto;padding:18px 22px 56px;text-align:center;display:grid;gap:14px;justify-items:center}
-.finishRow .finish{background:var(--racc);color:var(--rbg);border:0;border-radius:999px;padding:12px 26px;font:600 13px Inter,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
-.finishRow .nextPart{background:transparent;color:var(--racc);border:1px solid var(--rrule);border-radius:999px;padding:11px 22px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer;max-width:100%}
-.finishRow #msg{color:var(--rmut);font-size:13px;margin:0;line-height:1.5}
-.tog{border:1px solid rgba(127,127,127,.35);background:transparent;color:var(--rtx);border-radius:999px;padding:6px 16px;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.tog.on{background:var(--racc);color:var(--rbg);border-color:transparent}
-/* v2 layout: floating top bar, rounded contents cards, burgundy and gold kept */
-.reader{--rbg:#1c0b11}
-.reader .rtop,.rtop{position:sticky;top:0;margin:10px 12px 0;padding:6px 6px 6px 6px;border-radius:999px;background:rgba(42,18,27,.86)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(210,172,102,.22);box-shadow:0 10px 28px rgba(0,0,0,.35);z-index:40}
-.rtop>button{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:0;background:rgba(210,172,102,.12)}
-.rtop .rbook{font-size:11px;letter-spacing:.2em;color:#d2ac66}
-.pbar{height:4px;border-radius:0 4px 4px 0;background:linear-gradient(90deg,#7a2a40,#d2ac66)!important}
-.cthead{background:transparent!important;border-bottom:0!important}
-#contents{background:#1c0b11}
-#contents #clist>*{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;box-sizing:border-box;border-radius:18px;background:linear-gradient(180deg,rgba(122,42,64,.30),rgba(42,18,27,.92));border:1px solid rgba(210,172,102,.20);margin:0 0 10px;padding:16px 18px;box-shadow:0 8px 20px rgba(0,0,0,.30);text-align:left}
-#contents #clist>* .ct{flex:1;min-width:0;text-align:left}
-#contents #clist>*:hover,#contents #clist>*:focus-visible{border-color:rgba(210,172,102,.5)}
-.aapanel{border-radius:22px!important;background:rgba(42,18,27,.96)!important;border:1px solid rgba(210,172,102,.22)!important}
-.finish button,.nextPart,.openbtn{border-radius:999px}
-/* v3 soft glass: translucent controls and menus, plain reading area */
-.reader .rtop,.rtop{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(42,18,27,.6)!important;border:1px solid rgba(239,228,207,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 26px rgba(0,0,0,.3)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
-.rtop>button{background:rgba(255,255,255,.07)!important;border:1px solid rgba(239,228,207,.12)!important}
-.aapanel{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(42,18,27,.72)!important;border:1px solid rgba(239,228,207,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 32px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
-.aapanel button,.tog,.sw{background:rgba(255,255,255,.07)!important;border:1px solid rgba(239,228,207,.14)!important;border-radius:999px!important}
-#contents #clist>*{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(60,22,36,.55)!important;border:1px solid rgba(239,228,207,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.25)!important}
-#contents #clist>*:hover,#contents #clist>*:focus-visible{border-color:rgba(239,228,207,.28)!important}
-.cthead{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.pbar{background:linear-gradient(90deg,rgba(122,42,64,.9),rgba(239,228,207,.8))!important;box-shadow:none!important}
-.reader.sepia .rtop,.reader.sepia .aapanel{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,250,238,.5))!important;border-color:rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(90,60,15,.14)!important}
-.reader.light .rtop,.reader.light .aapanel{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.55))!important;border-color:rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(40,40,40,.12)!important}
-.reader.sepia .rtop>button,.reader.sepia .aapanel button,.reader.light .rtop>button,.reader.light .aapanel button{background:rgba(255,255,255,.6)!important;border-color:rgba(0,0,0,.08)!important}
-.finish button,.nextPart,.openbtn{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px rgba(0,0,0,.25)}
-.stage .face img,.scene img{box-shadow:0 16px 34px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08)}
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<main class="shelf">
-  <div class="top">
-    <a href="../">← Lemba</a>
-    <span id="who"></span>
-  </div>
-
-  <div class="stage">
+<!-- 1. Shelf -->
+<section class="scr on" id="s-shelf" aria-label="The Burden of Being Created">
+  <div class="top"><a href="../" id="homeLink">← Lemba</a><span id="who"></span></div>
+  <div class="stage0">
     <div class="scene">
       <button type="button" class="tapbtn" id="coverBtn" aria-label="Open the book">
         <div class="book3d" id="book3d">
           <div class="face back"><img src="back.jpg" alt="Back cover of The Burden of Being Created"></div>
           <div class="face front"><img src="cover.jpg" alt="Front cover of The Burden of Being Created"></div>
-          <div class="spine"></div>
-          <div class="pages"></div>
+          <div class="spine"></div><div class="pages"></div>
         </div>
       </button>
     </div>
-
     <div class="info">
       <p class="eyebrow">A coming-of-age novel</p>
       <h1>The Burden of Being Created</h1>
@@ -302,37 +229,187 @@ body{background:#13100C !important}
       <button type="button" class="openbtn" id="openBtn">Open the book</button>
     </div>
   </div>
-
   <div class="foot">© 2026 Lament Mulundu</div>
-</main>
+</section>
 
-<section class="reader" id="reader" hidden aria-label="The Burden of Being Created">
-  <div class="pbar" id="pbar"></div>
-  <div class="rtop">
-    <button type="button" id="backShelf" aria-label="Close">✕</button>
-    <span class="rbook">The Burden of Being Created</span>
-    <button type="button" id="aaBtn" aria-label="Text size and theme">Aa</button>
+<!-- 2. Contents -->
+<section class="scr after" id="s-contents" aria-label="Contents" inert>
+  <div class="hdr"><button type="button" class="ibtn" id="cBack" aria-label="Back">‹</button><h1>Contents</h1><span class="sp"></span></div>
+  <div class="list" id="cscroll"><div class="in" id="clist"></div></div>
+</section>
+
+<!-- 3. Get access -->
+<section class="scr after" id="s-access" aria-label="Get access" inert>
+  <div class="hdr"><button type="button" class="ibtn" id="aBack" aria-label="Back">‹</button><h1>Get access</h1><span class="sp"></span></div>
+  <div class="abody"><div class="access" id="abody"></div></div>
+</section>
+
+<!-- 4. Reading -->
+<section class="scr after" id="s-reader" aria-label="Reading" inert>
+  <div class="rbar">
+    <button type="button" class="ibtn" id="rBack" aria-label="Back to contents">‹</button>
+    <span id="rTitle"></span>
+    <button type="button" class="ibtn aa" id="aaBtn" aria-label="Text size, colour and tunes">Aa</button>
   </div>
+  <div class="rprog"><i id="rProg"></i></div>
   <div class="aapanel" id="aaPanel" hidden>
     <div class="aarow"><span>Text size</span><span class="sz"><button type="button" id="szDn" aria-label="Smaller text">A−</button><button type="button" id="szUp" aria-label="Larger text">A+</button></span></div>
-    <div class="aarow"><span>Harmony</span><button type="button" id="harmBtn" class="tog" aria-pressed="false">Off</button></div>
     <div class="themes">
       <button type="button" class="sw sw-d" data-theme="dark">Dark</button>
       <button type="button" class="sw sw-s" data-theme="sepia">Sepia</button>
       <button type="button" class="sw sw-l" data-theme="light">Light</button>
     </div>
+    <div class="aatunes"><span>Tunes</span><div class="tunes" id="tunes"></div></div>
   </div>
-  <article class="paper" id="page"></article>
-  <div class="finishRow">
-    <button type="button" class="finish" id="finishBtn" hidden>Finish reading</button>
+  <div class="stage" id="stage">
+    <div class="pg probe" id="probe" aria-hidden="true"><div class="pgc" id="mz"></div></div>
+  </div>
+  <div class="rfoot">
     <p id="msg" role="status" aria-live="polite"></p>
-    <button type="button" class="nextPart" id="nextPartBtn" hidden>Next</button>
+    <div class="rnav">
+      <button type="button" class="ibtn" id="prevBtn" aria-label="Previous page">‹</button>
+      <span id="pageInfo"></span>
+      <button type="button" class="ibtn" id="nextBtn" aria-label="Next page">›</button>
+    </div>
   </div>
-  <nav id="contents" hidden aria-label="Contents"><div class="cthead"><span>Contents</span><button type="button" id="closeContents">Close</button></div><div id="clist"></div></nav>
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script>
+/* SeamlessLoop: plays a decoded song again and again so the restart cannot be heard.
+   1. cuts silence off the start and end of the file
+   2. skips the slow fade-in of the intro on the second and later rounds
+   3. looks for the spot near the end where the music matches the start (beat and notes line up)
+   4. overlaps the end and the start there with a smooth fade (no dip in loudness)            */
+(function (root) {
+  var CN = 256;
+
+  function curves(t) {            /* t=0: equal-power fade (different music), t=1: straight fade (matching music) */
+    var a = new Float32Array(CN), b = new Float32Array(CN);
+    for (var i = 0; i < CN; i++) {
+      var x = i / (CN - 1);
+      a[i] = (1 - t) * Math.sin(x * Math.PI / 2) + t * x;
+      b[i] = (1 - t) * Math.cos(x * Math.PI / 2) + t * (1 - x);
+    }
+    return { inn: a, out: b };
+  }
+
+  function down(ch, nch, f, from, count) {
+    var m = Math.max(0, Math.floor(count / f)), d = new Float32Array(m), inv = 1 / (f * nch);
+    for (var i = 0; i < m; i++) {
+      var s = 0, base = from + i * f;
+      for (var c = 0; c < nch; c++) { var x = ch[c]; for (var j = 0; j < f; j++) s += x[base + j]; }
+      d[i] = s * inv;
+    }
+    return d;
+  }
+
+  /* where (in samples after the loop start) does the music best repeat itself? */
+  function search(ch, nch, f, aS, bS, wS, loS, hiS, bias, amp, step) {
+    var W = Math.floor(wS / f); if (W < 8) return null;
+    var loD = Math.ceil(loS / f), hiD = Math.floor(hiS / f);
+    var head = down(ch, nch, f, aS, W * f);
+    var tb = aS + loD * f, cnt = bS + 1 - tb; if (cnt < W * f) return null;
+    var tail = down(ch, nch, f, tb, cnt);
+    var maxIdx = Math.min(hiD - loD, tail.length - W); if (maxIdx < 0) return null;
+    var q = new Float64Array(tail.length + 1), i, eh = 0;
+    for (i = 0; i < tail.length; i++) q[i + 1] = q[i] + tail[i] * tail[i];
+    for (i = 0; i < W; i++) eh += head[i] * head[i];
+    if (eh < 1e-9) return null;
+    var best = -9, bi = 0, bc = 0;
+    for (var p = 0; p <= maxIdx; p++) {
+      var dot = 0;
+      for (i = 0; i < W; i += step) dot += head[i] * tail[p + i];
+      dot *= step;
+      var et = q[p + W] - q[p]; if (et < 1e-12) continue;
+      var c = dot / Math.sqrt(eh * et);
+      var r = amp ? Math.sqrt(Math.min(eh, et) / Math.max(eh, et)) : 1;
+      var sc = c * r + bias * (maxIdx ? p / maxIdx : 0);
+      if (sc > best) { best = sc; bi = p; bc = c; }
+    }
+    return { p: (loD + bi) * f, c: bc };
+  }
+
+  function analyze(buf) {
+    var sr = buf.sampleRate, n = buf.length, nch = Math.min(2, buf.numberOfChannels), ch = [], c, i;
+    for (c = 0; c < nch; c++) ch.push(buf.getChannelData(c));
+    var thr = 0.003, a = 0, b = n - 1, hit;
+    for (; a < n - 1; a++) { hit = false; for (c = 0; c < nch; c++) if (Math.abs(ch[c][a]) > thr) { hit = true; break; } if (hit) break; }
+    for (; b > a; b--) { hit = false; for (c = 0; c < nch; c++) if (Math.abs(ch[c][b]) > thr) { hit = true; break; } if (hit) break; }
+    var U = b + 1 - a;
+    /* where does the music reach its normal loudness? (the loop restarts from there, not from the soft intro) */
+    var blk = Math.max(64, Math.round(sr * 0.25)), nb = Math.floor(U / blk), a2 = a;
+    if (nb >= 8) {
+      var rms = [];
+      for (var k = 0; k < nb; k++) { var s = 0, o = a + k * blk, m = 0; for (i = 0; i < blk; i += 8) { var v = ch[0][o + i]; s += v * v; m++; } rms.push(Math.sqrt(s / m)); }
+      var med = rms.slice().sort(function (x, y) { return x - y; })[nb >> 1], lim = Math.floor(nb * 0.35), j = 0;
+      while (j < lim && rms[j] < 0.6 * med) j++;
+      if (j < lim) a2 = a + j * blk;
+    }
+    var L = b + 1 - a2;
+    var xfS = Math.round(Math.min(4, Math.max(0.3, (L / sr) * 0.12)) * sr);
+    if (L < sr * 1.2) xfS = Math.floor(L / 4);
+    var PmaxS = L - xfS, PminS = Math.max(PmaxS - 12 * sr, Math.floor(0.55 * L)), P = PmaxS, corr = 0;
+    if (PminS < PmaxS && xfS > 256) {
+      var f1 = Math.max(1, Math.round(sr / 750)), f2 = Math.max(1, Math.round(sr / 3000));
+      var r = search(ch, nch, f1, a2, b, xfS, PminS, PmaxS, 0.03, true, 2);
+      if (r) {
+        var r2 = search(ch, nch, f2, a2, b, xfS, r.p - f1 * 2, r.p + f1 * 2, 0, false, 1);
+        if (r2) r = r2;
+        var r3 = search(ch, nch, 1, a2, b, Math.min(xfS, sr), r.p - f2 * 2, r.p + f2 * 2, 0, false, 1);
+        if (r3) r = r3;
+        P = Math.min(PmaxS, Math.max(PminS, r.p)); corr = r.c;
+      }
+    }
+    return { first: a / sr, loop: a2 / sr, P: P / sr, xf: xfS / sr, c: corr, t: Math.max(0, Math.min(1, (corr - 0.2) / 0.5)) };
+  }
+
+  function fallback(buf) {
+    var d = buf.duration, xf = Math.min(2.5, d / 3);
+    return { first: 0, loop: 0, P: d - xf, xf: xf, c: 0, t: 0 };
+  }
+
+  function start(ctx, buf, dest, opts) {
+    opts = opts || {};
+    var plan; try { plan = analyze(buf); } catch (e) { plan = fallback(buf); }
+    if (!(plan.P > 0.2 && plan.xf > 0.01)) plan = fallback(buf);
+    var cv = curves(plan.t), look = opts.lookahead || 10;
+    var srcs = [], timer = null, dead = false, nextAt = ctx.currentTime + 0.15, k = 0;
+    function one(when, off, len, fi) {
+      var s = ctx.createBufferSource(); s.buffer = buf;
+      var g = ctx.createGain(); g.gain.value = 0;
+      g.gain.setValueCurveAtTime(cv.inn, when, fi);
+      g.gain.setValueCurveAtTime(cv.out, when + len - plan.xf, plan.xf);
+      s.connect(g); g.connect(dest); s.start(when, off, len);
+      srcs.push(s);
+      s.onended = function () { var i = srcs.indexOf(s); if (i >= 0) srcs.splice(i, 1); try { g.disconnect(); } catch (e) {} };
+    }
+    function schedule() {
+      while (nextAt < ctx.currentTime + look) {
+        if (k === 0) {
+          var lead = plan.loop - plan.first;
+          one(nextAt, plan.first, lead + plan.P + plan.xf, Math.min(1.5, plan.xf));
+          nextAt += lead + plan.P;
+        } else {
+          one(nextAt, plan.loop, plan.P + plan.xf, plan.xf);
+          nextAt += plan.P;
+        }
+        k++;
+      }
+    }
+    function tick() { if (dead) return; schedule(); timer = setTimeout(tick, 1000); }
+    tick();
+    return {
+      plan: plan,
+      halt: function () { dead = true; clearTimeout(timer); },
+      stop: function () { dead = true; clearTimeout(timer); srcs.slice().forEach(function (s) { try { s.stop(); } catch (e) {} }); }
+    };
+  }
+
+  root.SeamlessLoop = { analyze: analyze, start: start };
+})(typeof window !== 'undefined' ? window : this);
+</script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -350,8 +427,8 @@ const db = getFirestore(app);
 // Front matter is fixed in this page. Chapters come from the database.
 const FRONT = [{"id": "about", "label": "About the book", "title": "The Burden of Being Created", "paras": ["Some questions you keep to yourself.", "A novel by Lament Mulundu. Fiction · Literary · Coming of age.", "A coming-of-age Christian existential story following Lubuto, a young student navigating friendship, love, faith, mortality, and the difficult questions surrounding human existence. It explores the intersection of youthful innocence, spiritual awakening, and the search for truth."]}, {"id": "back", "label": "Back cover", "title": "About the author", "paras": ["Set in a boarding school where obedience is rewarded and questions are quietly discouraged, this is a story about growing up between what you are told to believe and what you begin to wonder. Honest, tender and at times funny, it asks what we owe the people who made us, and what it costs to find out who we are.", "Mr. Lament Mulundu is a young Zambian writer and a student at the Copperbelt University, where he is studying for a Bachelor of Science in Marketing. He also works in IT support through LM Services and shares his writing on his own online platform, Lament·Mulundu.", "The Burden of Being Created is his novel about the questions young people carry quietly.", "LAMENT·MULUNDU · mulundugabani-maker.github.io/Lament-Mulundu"]}, {"id": "ack", "label": "Acknowledgements", "title": "", "paras": ["No book is written alone. I am grateful to the people who walked with me through the years this story draws from, and to the teachers who shaped the person who wrote it.", "To my friends: Emmanuel Mumembe, Kasongo Nkumbula, Darius Chingangu, Inonge Mukuni, Bupe Mwale, Nawa Nang'omba, Joseph Mukuwa, Gift Kasasi, Ackim Muuka, Mestina Banda, Michelo Simbwalanga, Joseph Kameya, John Banda, Patrick Chomba, Cleopatra Mwaba and James Ngandwe. You laughed with me, argued with me and made me braver than I was. Some of you may recognise yourselves in these pages. I hope you will forgive me for borrowing a little of your voices.", "To Mr Mutenguna, my former History teacher and Deputy Headteacher at Makoye Secondary School, who left us in 2026. May his soul rest in peace.", "To Mr Chisenga, my former Literature teacher and Head of Department in the English and Languages department at Makoye Secondary School. You saw something in me before I could name it, and you encouraged me to take the written word seriously. You helped shape the writer I am today, and I am deeply grateful."]}, {"id": "ded", "label": "Dedication", "title": "", "paras": ["For Janet Magwalayi,\nmy classmate, the most cheerful and the most intelligent friend I have ever known,\ntaken from us in 2011.", "Some people stay with us in everything we write."]}, {"id": "note", "label": "Note", "title": "A note before you begin", "paras": ["This book began with a question I could not say out loud: what do you do with the parts of yourself that you were never invited to show? Growing up, I learned that some feelings were easier to hold in than to explain, and that a quiet child was often a safe child. I carried my questions for a long time, not because I had no courage, but because I did not know where to put them down.", "The Burden of Being Created is the story of Lubuto, a boy who does everything he is asked and still feels the weight of what he cannot say. He loves the people around him, even when he is afraid of them. He wants to believe, even when he is not sure what he believes. I wrote him for everyone who has ever sat in a crowded room and felt completely alone.", "So I ask you to read gently. You do not have to agree with Lubuto, and you do not have to be finished with your own questions. If something in these pages reaches you, I hope it reminds you that the things we hold quietly are still ours to speak, when we are ready. Thank you for being here."]}];
 const ADMIN_UID = '1q8PH5YBoYcjWK7kqVpssb9j2cs2';
-const isAdminUser = () => !!user && user.uid === ADMIN_UID;
 const WPM = 400;
+const EMBED = window.parent !== window;     // opened inside the Lemba app, so leaving never reloads anything
 
 const $ = (s) => document.querySelector(s);
 function el(tag, cls, text) {
@@ -360,31 +437,7 @@ function el(tag, cls, text) {
   if (text !== undefined && text !== null) n.textContent = text;
   return n;
 }
-function paginate(paras) {
-  const pages = []; let page = []; let n = 0;
-  paras.forEach((t) => {
-    const w = t.split(/\s+/).length;
-    if (page.length && n + w > 150) { pages.push(page); page = []; n = 0; }
-    page.push(t); n += w;
-  });
-  if (page.length) pages.push(page);
-  return pages.length ? pages : [[]];
-}
-function prep(p) {
-  p.words = p.paras.join(' ').split(/\s+/).filter(Boolean).length;
-  p.minSec = Math.max(10, Math.round(p.words / WPM * 60));
-  p.pages = (p.id === 'ded' || p.id === 'back') ? [p.paras] : paginate(p.paras);
-  return p;
-}
-function minutesText(p) {
-  const m = Math.max(1, Math.round(p.minSec / 60));
-  return 'about ' + m + (m === 1 ? ' minute' : ' minutes');
-}
-function friendly(e) {
-  const c = (e && (e.code || e.message)) || '';
-  if (/permission/i.test(c)) return 'Permission denied. The book access rules still need to be published in Firestore.';
-  return 'Could not load the book. Check your connection and try again.';
-}
+const pad2 = (n) => String(n).padStart(2, '0');
 function toast(t) {
   const n = $('#toast');
   n.textContent = t;
@@ -392,32 +445,100 @@ function toast(t) {
   clearTimeout(toast.t);
   toast.t = setTimeout(() => n.classList.remove('show'), 3000);
 }
+function friendly(e) {
+  const c = (e && (e.code || e.message)) || '';
+  if (/permission/i.test(c)) return 'Permission denied. The book access rules still need to be published in Firestore.';
+  return 'Could not load the book. Check your connection and try again.';
+}
+function toParent(o) {
+  if (!EMBED) return;
+  try { window.parent.postMessage(Object.assign({ lm: 'book' }, o), location.origin); } catch (e) {}
+}
 
-let user = null;
-let access = false;
-let done = [];
-let requests = [];
-let chaptersDone = 0;
-let tier = 'early';
-let loadErr = null;
-let loaded = false;
-let PARTS = [];
-let cur = { part: 0, page: 0 };
-const started = {};
+/* ================= state ================= */
+let user = null, access = false, done = [], requests = [], chaptersDone = 0, tier = 'early';
+let loadErr = null, loaded = false, full = false, loadP = null, lastLoad = 0;
+let PARTS = [], cur = { part: 0 }, view = 'shelf', opening = false;
+const DEF_SET = { earlyOn: true, earlyPrice: 'K20', regularPrice: 'K50', phones: [], details: '' };
+let settings = Object.assign({}, DEF_SET);
+let authResolve; const authReady = new Promise((r) => { authResolve = r; });
+const isAdminUser = () => !!user && user.uid === ADMIN_UID;
+const uid = () => (user ? user.uid : 'x');
 
+/* ================= text helpers ================= */
+const BREAK = /^\s*([*✦✧⁂·•–—\-_~#]\s*){3,}\s*$/;
+const ABBR = /\b(?:Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|No|Fr|Rev|Gen|Col|Capt|Lt|Sgt)\.$/i;
+function sentences(text) {
+  const parts = []; const re = /[^.!?…]+(?:[.!?…]+["”’')\]]*|$)\s*/g; let m;
+  while ((m = re.exec(text)) !== null) { if (m[0] === '') break; parts.push(m[0].trim()); }
+  const out = [];
+  parts.forEach((s) => {
+    if (out.length && ABBR.test(out[out.length - 1])) out[out.length - 1] += ' ' + s; else out.push(s);
+  });
+  return out.filter(Boolean).length ? out.filter(Boolean) : [text.trim()];
+}
+function prep(p) {
+  p.words = p.paras.join(' ').split(/\s+/).filter(Boolean).length;
+  p.minSec = Math.max(10, Math.round(p.words / WPM * 60));
+  p._v = (p._v || 0) + 1;
+  return p;
+}
+function minutesText(p) { const m = Math.max(1, Math.round(p.minSec / 60)); return 'about ' + m + (m === 1 ? ' minute' : ' minutes'); }
 function buildParts(chapters) {
-  PARTS = [{ id: 'access', label: 'Get access', title: '', paras: [] }, ...FRONT, ...chapters].map(prep);
+  PARTS = [{ id: 'access', label: 'Get access', title: '', paras: [] }, ...FRONT.map((x) => Object.assign({}, x)), ...chapters].map(prep);
 }
 buildParts([]);
 
-// Part 0 is the access page. Every other part needs access, and the part before it finished.
+/* ================= saved copy on this phone: the contents show at once, in full colour ================= */
+const ckey = () => 'lm:book:cache:' + uid();
+const tkey = (id) => 'lm:book:txt:' + uid() + ':' + id;
+function readCache() { try { return JSON.parse(localStorage.getItem(ckey()) || 'null'); } catch (e) { return null; } }
+function writeCache() {
+  try {
+    localStorage.setItem(ckey(), JSON.stringify({ access, done, chaptersDone, settings,
+      chs: PARTS.filter((p) => p.no).map((p) => ({ id: p.id, no: p.no, label: p.label, title: p.title })) }));
+  } catch (e) {}
+  PARTS.filter((p) => p.no && p.paras.length).forEach((p) => { try { localStorage.setItem(tkey(p.id), JSON.stringify(p.paras)); } catch (e) {} });
+}
+function hydrate(c) {
+  access = !!c.access; done = c.done || []; chaptersDone = c.chaptersDone || 0;
+  if (c.settings) settings = Object.assign({}, DEF_SET, c.settings);
+  buildParts((c.chs || []).map((x) => {
+    let paras = []; try { paras = JSON.parse(localStorage.getItem(tkey(x.id)) || '[]') || []; } catch (e) {}
+    return Object.assign({}, x, { paras });
+  }));
+  loaded = true;
+}
+
+/* ================= where you stopped reading (exact sentence) + time spent ================= */
+const POSKEY = 'lm:book:pos2';
+function posMap() { try { return JSON.parse(localStorage.getItem(POSKEY) || '{}'); } catch (e) { return {}; } }
+function putPos(m) { try { localStorage.setItem(POSKEY, JSON.stringify(m)); } catch (e) {} }
+const pkey = (p) => uid() + ':' + p.id;
+let tickId = null, tickAt = 0;
+function flushTime() {
+  if (!tickId || !tickAt) return;
+  const add = Math.min((Date.now() - tickAt) / 1000, 1800); tickAt = Date.now();
+  const m = posMap(); const k = uid() + ':' + tickId;
+  m[k] = Object.assign({}, m[k], { sec: ((m[k] && m[k].sec) || 0) + add }); putPos(m);
+}
+function savePos() {
+  if (view !== 'reader' || !RD.pages[RD.idx] || !PARTS[cur.part]) return;
+  flushTime();
+  const p = PARTS[cur.part]; const m = posMap(); const s = RD.pages[RD.idx].start;
+  m[pkey(p)] = Object.assign({}, m[pkey(p)], { pi: s.pi, off: s.off });
+  m['last:' + uid()] = p.id; putPos(m);
+}
+function lastId() { return posMap()['last:' + uid()] || null; }
+function spentSec(p) { flushTime(); return ((posMap()[pkey(p)] || {}).sec) || 0; }
+
+/* ================= who can read what ================= */
 function finished(i) {
   const p = PARTS[i];
   if (i === 0) return done.includes('access');
   if (p.no) return p.no <= chaptersDone;
   return done.includes(p.id);
 }
-// Part 0 is the access page. Every other part needs access and the part before it finished.
 function unlocked(i) {
   if (i === 0) return true;
   if (isAdminUser()) return true;
@@ -426,20 +547,14 @@ function unlocked(i) {
   if (p.no) return p.no === 1 ? done.includes('note') : chaptersDone >= p.no - 1;
   return done.includes(PARTS[i - 1].id);
 }
-function frontier() {
-  for (let i = 0; i < PARTS.length; i++) if (!finished(i)) return i;
-  return -1;
-}
 
-/* ---------- loading ---------- */
-// Chapters are read one document at a time. The database only returns chapter N
-// once the reader has finished chapter N-1, so later chapters are never sent early.
+/* ================= loading ================= */
 async function loadChapters() {
   const out = [];
   const last = isAdminUser() ? 60 : chaptersDone + 1;
   for (let k = 1; k <= last; k++) {
     try {
-      const s = await getDoc(doc(db, 'book', 'ch-' + String(k).padStart(2, '0')));
+      const s = await getDoc(doc(db, 'book', 'ch-' + pad2(k)));
       if (!s.exists()) break;
       const x = s.data();
       out.push({ id: s.id, no: k, label: x.label || ('Chapter ' + k), title: x.title || '', paras: x.paras || [] });
@@ -449,13 +564,14 @@ async function loadChapters() {
 }
 async function loadUser() {
   loadErr = null;
-  // Each read is isolated, so one failing read does not stop the shelf from opening.
   const safe = (pr) => pr.catch((e) => { loadErr = e; return null; });
-  const [acc, prog, reqs] = await Promise.all([
+  const [acc, prog, reqs, set] = await Promise.all([
     safe(getDoc(doc(db, 'bookAccess', user.uid))),
     safe(getDoc(doc(db, 'bookProgress', user.uid))),
-    safe(getDocs(query(collection(db, 'bookRequests'), where('uid', '==', user.uid))))
+    safe(getDocs(query(collection(db, 'bookRequests'), where('uid', '==', user.uid)))),
+    getDoc(doc(db, 'bookSettings', 'main')).catch(() => null)
   ]);
+  if (set && set.exists()) settings = Object.assign({}, DEF_SET, set.data());
   access = (acc && acc.exists()) || isAdminUser();
   const pd = prog && prog.exists() ? prog.data() : {};
   done = Array.isArray(pd.done) ? pd.done : [];
@@ -464,204 +580,423 @@ async function loadUser() {
   if (access) {
     if (!done.includes('access')) done.unshift('access');
     buildParts(await loadChapters());
-  } else {
-    buildParts([]);
-  }
+  } else buildParts([]);
 }
-
+function startLoad() {
+  lastLoad = Date.now();
+  loadP = loadUser().then(() => {
+    full = true; loaded = true; writeCache();
+    renderContents();
+    if (view === 'access') renderAccess();
+    if (view === 'reader' && RD.waiting) openPart(cur.part, { keep: true });
+    if (loadErr && view !== 'shelf') toast(friendly(loadErr));
+  }).catch((e) => { loadErr = e; });
+  return loadP;
+}
 onAuthStateChanged(auth, async (u) => {
-  user = u;
+  user = u; authResolve();
   if (!u) {
     $('#who').textContent = '';
+    access = false; done = []; chaptersDone = 0; loaded = false; full = false; buildParts([]); renderContents();
     $('#hint').textContent = 'Sign in to Lemba to open the book';
     return;
   }
   $('#who').textContent = isAdminUser() ? 'Admin' : (u.displayName || '');
   $('#hint').textContent = 'Tap the book to open it';
-  try {
-    await loadUser();
-    $('#hint').textContent = loadErr ? friendly(loadErr) : 'Tap the book to open it';
-  } catch (e) { $('#hint').textContent = friendly(e); }
+  const c = readCache();
+  if (c && !loaded) { hydrate(c); renderContents(); }
+  await startLoad();
+  $('#hint').textContent = loadErr ? friendly(loadErr) : 'Tap the book to open it';
 });
 
-/* ---------- shelf ---------- */
-async function openBook() {
-  const book = $('#book3d');
-  if (book.classList.contains('open')) return;
-  if (!user) { toast('Sign in to Lemba first, then come back.'); return; }
-  // The book opens straight away. Your details load in the background and the contents fill in when ready.
-  book.classList.add('still');
-  setTimeout(() => book.classList.add('open'), 500);
-  setTimeout(() => {
-    $('#reader').hidden = false;
-    cur = { part: 0, page: 0 };
-    try { render(); } catch (e) {
-      console.error(e);
-      const pg = $('#page');
-      if (pg) { pg.textContent = ''; pg.append(el('p', '', 'The reader could not load this page. Error: ' + (e && e.message ? e.message : e))); }
-    }
-    try { showContents(); } catch (e) { console.error(e); toast('Contents could not load: ' + (e && e.message ? e.message : e)); }
-  }, 1300);
-  try { await loadUser(); } catch (e) { loadErr = e; }
-  loaded = true;
-  if (loadErr) toast(friendly(loadErr));
-  if (!$('#contents').hidden) showContents();
+/* ================= screens: shelf > contents > (access | reading). Smooth slides, no reloads ================= */
+const SCR = { shelf: $('#s-shelf'), contents: $('#s-contents'), access: $('#s-access'), reader: $('#s-reader') };
+const ORDER = { shelf: 0, contents: 1, access: 2, reader: 2 };
+let stack = ['shelf'];
+function setScreen(name) {
+  const prev = view;
+  if (prev === 'reader' && name !== 'reader') { savePos(); flushTime(); tickAt = 0; }
+  view = name;
+  const d = ORDER[name];
+  for (const k in SCR) {
+    const s = SCR[k];
+    s.classList.remove('on', 'before', 'after');
+    s.classList.add(k === name ? 'on' : (ORDER[k] < d ? 'before' : 'after'));
+    s.inert = k !== name;
+  }
+  $('#aaPanel').hidden = true;
+  if (name === 'shelf') { stopTune(); $('#book3d').classList.remove('open', 'still'); }
+  if (name === 'contents') renderContents();
+  toParent({ t: 'depth', n: stack.length - 1 });
 }
-function closeBook() {
-  stopHarmony();
-  $('#reader').hidden = true;
-  $('#contents').classList.remove('show');
-  $('#contents').hidden = true;
-  $('#book3d').classList.remove('open', 'still');
+function go(name, replace) {
+  if (replace && stack.length > 1) stack[stack.length - 1] = name; else stack.push(name);
+  if (!EMBED) {
+    try { (replace ? history.replaceState : history.pushState).call(history, { lmv: name, i: stack.length - 1 }, '', location.href); } catch (e) {}
+  }
+  setScreen(name);
+}
+function back() {
+  if (stack.length > 1) {
+    if (!EMBED && history.state && history.state.lmv) { history.back(); return; }
+    stack.pop(); setScreen(stack[stack.length - 1]);
+  } else if (EMBED) toParent({ t: 'close' });
+  else location.href = '../';
+}
+if (!EMBED) {
+  try { history.replaceState({ lmv: 'shelf', i: 0 }, '', location.href); } catch (e) {}
+  window.addEventListener('popstate', (e) => {
+    const s = e.state; const i = s && typeof s.i === 'number' ? s.i : 0;
+    stack = stack.slice(0, i + 1);
+    while (stack.length <= i) stack.push('contents');
+    stack[i] = (s && s.lmv) || 'shelf';
+    setScreen(stack[i]);
+  });
 }
 
-/* ---------- reader ---------- */
-function openPart(i) {
-  cur = { part: i, page: 0 };
-  const p = PARTS[i];
-  if (unlocked(i) && !started[p.id]) started[p.id] = Date.now();
-  setContents(false);
-  render();
+/* messages from the Lemba app when this page sits inside it */
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin) return;
+  const d = e.data; if (!d || d.lm !== 'book-parent') return;
+  if (d.t === 'back') back();
+  else if (d.t === 'insets') {
+    const r = document.documentElement.style;
+    if (d.top > 0) r.setProperty('--sat', d.top + 'px');
+    if (d.bottom > 0) r.setProperty('--sab', d.bottom + 'px');
+    if (d.left > 0) r.setProperty('--sal', d.left + 'px');
+    if (d.right > 0) r.setProperty('--sar', d.right + 'px');
+  } else if (d.t === 'opened') {
+    if (user && Date.now() - lastLoad > 120000) startLoad();
+  } else if (d.t === 'closed') {
+    savePos(); flushTime(); tickAt = 0; stopTune();
+    document.body.classList.add('noanim');
+    stack = ['shelf']; setScreen('shelf');
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('noanim')));
+  }
+});
+
+/* ================= shelf ================= */
+async function openBook() {
+  const book = $('#book3d');
+  if (book.classList.contains('open') || opening) return;
+  opening = true;
+  if (!user) await Promise.race([authReady, new Promise((r) => setTimeout(r, 5000))]);
+  if (!user) { toast('Sign in to Lemba first, then come back.'); opening = false; return; }
+  if (!loadP) startLoad();
+  book.classList.add('still');
+  setTimeout(() => book.classList.add('open'), 450);
+  setTimeout(() => { go('contents'); opening = false; }, 1200);
 }
-function lockedNote(text) {
-  const page = $('#page');
-  page.textContent = '';
-  page.append(el('p', 'lockmsg', text));
-  $('#finishBtn').hidden = true;
-  $('#nextPartBtn').hidden = true;
+
+/* ================= contents (built once, then only updated in place so nothing flashes) ================= */
+const rows = [];
+function renderContents() {
+  const list = $('#clist');
+  const key = PARTS.map((p) => p.id).join('|');
+  if (list.dataset.key !== key) {
+    list.textContent = ''; rows.length = 0;
+    PARTS.forEach((p, i) => {
+      const b = el('button', 'row'); b.type = 'button';
+      const cn = el('span', 'cn', pad2(i)), ct = el('span', 'ct'), cs = el('span', 'cs');
+      b.append(cn, ct, cs);
+      b.onclick = async () => {
+        if (i === 0) { go('access'); renderAccess(); return; }
+        if (!full && loadP) await loadP;
+        if (unlocked(i)) openPart(i);
+        else toast(access || isAdminUser() ? 'This part opens when you finish the one before it.' : 'This book opens once your payment is confirmed.');
+      };
+      list.append(b); rows[i] = { b, ct, cs };
+    });
+    list.dataset.key = key;
+  }
+  const last = lastId();
+  PARTS.forEach((p, i) => {
+    const r = rows[i]; if (!r) return;
+    const open = loaded && unlocked(i);
+    let status = '', cls = '';
+    if (!loaded) status = '';
+    else if (i === 0) { status = access ? 'Active' : 'Open'; cls = access ? 'read' : 'go'; }
+    else if (finished(i)) { status = 'Read'; cls = 'read'; }
+    else if (open && last && p.id === last) { status = 'Continue'; cls = 'go'; }
+    else if (open) status = 'Open';
+    else status = 'Locked';
+    const label = i === 0 ? (access && loaded ? 'Your access' : 'Get access') : (p.title || p.label);
+    if (r.ct.textContent !== label) r.ct.textContent = label;
+    if (r.cs.textContent !== status) r.cs.textContent = status;
+    r.cs.className = 'cs ' + cls;
+    r.b.classList.toggle('lk', loaded && i > 0 && !open);
+  });
 }
-function goNext() {
-  if (cur.part === 0) { if (access) openPart(1); else toast('Your access opens once your payment is confirmed.'); return; }
-  const nx = cur.part + 1;
-  if (nx >= PARTS.length) { showContents(); return; }
-  if (!(isAdminUser() || finished(cur.part))) { toast('Finish this part first.'); return; }
-  openPart(nx);
-}
-function progress() {
-  const r = $('#reader');
-  const max = r.scrollHeight - r.clientHeight;
-  $('#pbar').style.transform = 'scaleX(' + (max > 0 ? Math.min(1, r.scrollTop / max) : 0) + ')';
-}
-function field(label, id, placeholder) {
-  const l = el('label');
-  l.append(el('span', '', label));
-  const i = el('input');
-  i.type = 'text'; i.id = id; i.placeholder = placeholder; i.required = true;
-  l.append(i);
-  return l;
+
+/* ================= get access ================= */
+function copyText(t) { try { if (navigator.clipboard) { navigator.clipboard.writeText(t); return true; } } catch (e) {} return false; }
+function field(label, id, ph) {
+  const l = el('label', '', label);
+  const i = el('input'); i.type = 'text'; i.id = id; i.placeholder = ph; i.required = true; i.autocomplete = 'off';
+  const w = el('div'); w.append(l, i); return w;
 }
 function renderAccess() {
-  const page = $('#page');
-  page.textContent = '';
-  page.append(el('p', 'kicker', 'Before you begin'));
-  page.append(el('h2', '', 'Get access'));
-  const box = el('div', 'access');
+  const box = $('#abody');
+  box.textContent = '';
+  box.append(el('p', 'kicker', 'Before you begin'), el('h2', '', 'Get access'));
   if (access) {
     box.append(el('p', '', 'Your access is confirmed. Thank you for supporting this book.'));
-    box.append(el('p', '', 'Turn the page to begin. Each part opens when you finish the one before it.'));
-  } else if (!user) {
-    box.append(el('p', '', 'Sign in to Lemba first, then come back to request access.'));
-  } else if (requests.some((r) => r.status === 'pending')) {
-    box.append(el('p', '', 'Request sent. We will confirm your payment and open the book. Come back here at any time.'));
-  } else {
-    if (requests.some((r) => r.status === 'rejected')) {
-      box.append(el('p', '', 'We could not confirm that payment. Please check the transaction ID and send it again.'));
+    box.append(el('p', '', 'Each part opens when you finish the one before it.'));
+    const b = el('button', 'btn gold', 'Begin reading'); b.type = 'button';
+    b.onclick = () => { if (PARTS[1]) openPart(1, { replace: true }); };
+    box.append(b); return;
+  }
+  if (!user) { box.append(el('p', '', 'Sign in to Lemba first, then come back to request access.')); return; }
+  if (requests.some((r) => r.status === 'pending')) {
+    box.append(el('p', '', 'Request sent. We will confirm your payment and open the book. Come back here at any time.')); return;
+  }
+  if (requests.some((r) => r.status === 'rejected')) box.append(el('p', '', 'We could not confirm that payment. Please check the transaction ID and send it again.'));
+  const defs = [];
+  if (settings.earlyOn) defs.push(['early', 'Early access', settings.earlyPrice]);
+  defs.push(['regular', 'Regular', settings.regularPrice]);
+  if (!defs.some((d) => d[0] === tier)) tier = defs[0][0];
+  const tiers = el('div', 'tiers');
+  defs.forEach(([k, name, price]) => {
+    const t = el(defs.length > 1 ? 'button' : 'div', 'tier' + (tier === k ? ' on' : ''));
+    if (defs.length > 1) { t.type = 'button'; t.onclick = () => { tier = k; renderAccess(); }; }
+    t.append(el('span', 'tn', name), el('span', 'tp', price)); tiers.append(t);
+  });
+  box.append(tiers);
+  const price = tier === 'early' ? settings.earlyPrice : settings.regularPrice;
+  box.append(el('p', 'money', 'Pay ' + price + (tier === 'early' ? ' (early access)' : '') + ' by mobile money.'));
+  const phones = (settings.phones || []).filter((x) => x && x.num);
+  if (phones.length) {
+    const pl = el('div', 'phones');
+    phones.forEach((ph) => {
+      const row = el('button', 'phone'); row.type = 'button';
+      row.append(el('span', 'pn', ph.net || 'Mobile money'), el('span', 'pv', ph.num));
+      if (ph.name) row.append(el('span', 'pa', ph.name));
+      row.onclick = () => toast(copyText(ph.num) ? 'Number copied' : ph.num);
+      pl.append(row);
+    });
+    box.append(pl);
+  }
+  String(settings.details || '').split(/\n+/).map((s) => s.trim()).filter(Boolean).forEach((t) => box.append(el('p', '', t)));
+  box.append(el('p', '', 'Then send your name and transaction ID below. Access is confirmed by hand.'));
+  const f = el('form', 'req');
+  f.append(field('Your name', 'rName', 'Name on your account'), field('Mobile money transaction ID', 'rTxn', 'e.g. MM123456789'));
+  const b = el('button', 'btn', 'Send request'); b.type = 'submit'; f.append(b);
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const name = $('#rName').value.trim();
+    const id = $('#rTxn').value.trim().replace(/\//g, '-');
+    if (!name || !id) { toast('Please add your name and transaction ID.'); return; }
+    b.disabled = true;
+    try {
+      await setDoc(doc(db, 'bookRequests', id), { uid: user.uid, name, email: user.email || '', txn: id, tier, status: 'pending', ts: Date.now() });
+      requests.push({ id, uid: user.uid, name, txn: id, tier, status: 'pending' });
+      renderAccess();
+      toast('Request sent. Access opens once your payment is confirmed.');
+    } catch (err) {
+      b.disabled = false;
+      toast('This transaction ID was already sent, or something went wrong. Please check it.');
     }
-    const tiers = el('div', 'tiers');
-    [['early', 'Early access', 'K20'], ['regular', 'Regular', 'K50']].forEach(([k, name, price]) => {
-      const t = el('button', 'tier' + (tier === k ? ' on' : ''));
-      t.type = 'button';
-      t.append(el('span', 'tn', name), el('span', 'tp', price));
-      t.onclick = () => { tier = k; renderAccess(); };
-      tiers.append(t);
-    });
-    box.append(tiers);
-    box.append(el('p', 'money', 'Pay ' + (tier === 'early' ? 'K20 (early access)' : 'K50') + ' by mobile money.'));
-    box.append(el('p', '', 'Then send your name and transaction ID below. Access is confirmed by hand.'));
-    const f = el('form', 'req');
-    f.append(field('Your name', 'rName', 'Name on your account'), field('Mobile money transaction ID', 'rTxn', 'e.g. MM123456789'));
-    const b = el('button', 'btn', 'Send request');
-    b.type = 'submit';
-    f.append(b);
-    f.onsubmit = async (e) => {
-      e.preventDefault();
-      const name = $('#rName').value.trim();
-      const txn = $('#rTxn').value.trim();
-      if (!name || !txn) { toast('Please add your name and transaction ID.'); return; }
-      const id = txn.replace(/\//g, '-');
-      b.disabled = true;
-      try {
-        await setDoc(doc(db, 'bookRequests', id), { uid: user.uid, name, email: user.email || '', txn, tier, status: 'pending', ts: Date.now() });
-        requests.push({ id, uid: user.uid, name, txn, tier, status: 'pending' });
-        renderAccess();
-        toast('Request sent. Access opens once your payment is confirmed.');
-      } catch (err) {
-        b.disabled = false;
-        toast('This transaction ID was already sent, or something went wrong. Please check it.');
+  };
+  box.append(f);
+}
+
+/* ================= reading: real pages. Each page is filled with whole sentences, so no word is ever cut ================= */
+const RD = { pages: [], idx: 0, pid: null, key: '', waiting: false, special: false };
+const stage = $('#stage'), probe = $('#probe'), mz = $('#mz');
+
+function fill(c, specs) {
+  c.textContent = '';
+  for (const s of specs) {
+    if (s.t === 'kicker') c.append(el('p', 'kicker', s.x));
+    else if (s.t === 'h2') c.append(el('h2', '', s.x));
+    else if (s.t === 'orn') { const o = el('div', 'orn'); o.setAttribute('role', 'separator'); c.append(o); }
+    else if (s.t === 'p') c.append(el('p', (s.cont ? 'cont ' : '') + (s.more ? 'more' : ''), s.u.join(' ')));
+    else if (s.t === 'note') c.append(el('p', 'lockmsg', s.x));
+    else if (s.t === 'ded') {
+      const first = (s.p.paras[0] || '').split('\n');
+      const name = (first[0] || '').replace(/^For\s+/i, '').replace(/,\s*$/, '');
+      const w = el('div', 'ded');
+      w.append(el('p', 'dedk', 'Dedicated to'), el('span', 'dedrule'), el('h2', 'dedn', name),
+        el('p', 'dedb', first.slice(1).join('\n')), el('p', 'dedc', s.p.paras[1] || ''));
+      c.append(w);
+    } else if (s.t === 'back') {
+      const img = el('img', 'backimg'); img.src = 'back.jpg'; img.alt = 'Back cover of The Burden of Being Created';
+      img.style.maxHeight = Math.max(200, availH() - 4) + 'px'; c.append(img);
+    }
+  }
+}
+function availH() {
+  const cs = getComputedStyle(probe);
+  return probe.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 1;
+}
+function blocksOf(p) {
+  const b = [];
+  if (p.title && p.label) { b.push({ t: 'kicker', x: p.label }); b.push({ t: 'h2', x: p.title }); }
+  else b.push({ t: 'h2', x: p.title || p.label });
+  p.paras.forEach((t, pi) => { if (BREAK.test(t)) b.push({ t: 'orn', pi }); else b.push({ t: 'p', pi, u: sentences(t) }); });
+  return b;
+}
+function startOf(spec) {
+  if (spec.t === 'p') return { pi: spec.pi, off: spec.off };
+  if (spec.t === 'orn') return { pi: spec.pi, off: 0 };
+  return { pi: -1, off: 0 };
+}
+function paginate(p) {
+  const H = availH();
+  const fits = (specs) => { fill(mz, specs); return mz.offsetHeight <= H; };
+  const pages = []; let curp = [];
+  const flush = () => { if (curp.length) { pages.push(curp); curp = []; } };
+  const offOf = (u, from) => u.slice(0, from).join(' ').length;
+  for (const b of blocksOf(p)) {
+    if (b.t !== 'p') {
+      if (b.t === 'orn' && !curp.length) continue;               // no divider line at the very top of a page
+      const s = b.t === 'orn' ? { t: 'orn', pi: b.pi } : { t: b.t, x: b.x };
+      if (fits(curp.concat([s]))) curp.push(s); else { flush(); if (b.t !== 'orn') curp.push(s); }
+      continue;
+    }
+    const u = b.u; let from = 0;
+    while (from < u.length) {
+      const mk = (to) => ({ t: 'p', pi: b.pi, u: u.slice(from, to), off: offOf(u, from), cont: from > 0, more: to < u.length });
+      if (fits(curp.concat([mk(u.length)]))) { curp.push(mk(u.length)); break; }
+      let lo = from + 1, hi = u.length - 1, best = from;
+      while (lo <= hi) { const mid = (lo + hi) >> 1; if (fits(curp.concat([mk(mid)]))) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+      /* fill the last lines of the page too: take the first words of the next sentence, so the page ends at the bottom like a printed book */
+      if (best < u.length && (best > from || curp.length)) {
+        const sw = u[best].split(' ');
+        if (sw.length >= 4) {
+          let a = 2, z = sw.length - 2, bw = 0;
+          while (a <= z) {
+            const mid = (a + z) >> 1;
+            const part = u.slice(from, best).concat([sw.slice(0, mid).join(' ')]);
+            if (fits(curp.concat([{ t: 'p', pi: b.pi, u: part, off: offOf(u, from), cont: from > 0 }]))) { bw = mid; a = mid + 1; } else z = mid - 1;
+          }
+          if (bw >= 2) { u.splice(best, 1, sw.slice(0, bw).join(' '), sw.slice(bw).join(' ')); best++; }
+        }
       }
-    };
-    box.append(f);
+      if (best > from) { curp.push(mk(best)); from = best; flush(); }
+      else if (curp.length) flush();                              // nothing more fits here: start a new page
+      else {                                                       // one sentence longer than a whole page: carry it over by words
+        const words = u[from].split(' ');
+        if (words.length < 2) { curp.push(mk(from + 1)); from++; flush(); continue; }
+        let a = 1, z = words.length - 1, bw = 1;
+        while (a <= z) { const mid = (a + z) >> 1; if (fits([{ t: 'p', pi: b.pi, u: [words.slice(0, mid).join(' ')], off: offOf(u, from), cont: from > 0 }])) { bw = mid; a = mid + 1; } else z = mid - 1; }
+        u.splice(from, 1, words.slice(0, bw).join(' '), words.slice(bw).join(' '));
+      }
+    }
   }
-  page.append(box);
-  $('#finishBtn').hidden = true;
-  $('#nextPartBtn').hidden = !access;
-  $('#nextPartBtn').textContent = 'Begin reading';
+  flush();
+  return (pages.length ? pages : [[{ t: 'h2', x: p.title || p.label }]]).map((specs) => ({ specs, start: startOf(specs[0]) }));
 }
-function renderDedication(page, p) {
-  const first = (p.paras[0] || '').split('\n');
-  const name = (first[0] || '').replace(/^For\s+/i, '').replace(/,\s*$/, '');
-  const body = first.slice(1).join('\n');
-  const wrap = el('div', 'ded');
-  wrap.append(el('p', 'dedk', 'Dedicated to'), el('span', 'dedrule'), el('h2', 'dedn', name), el('p', 'dedb', body), el('p', 'dedc', p.paras[1] || ''));
-  page.append(wrap);
-}
-// The back cover is shown whole, fitted to the screen, never cropped.
-function renderBackCover(page) {
-  const img = el('img', 'backimg');
-  img.src = 'back.jpg';
-  img.alt = 'Back cover of The Burden of Being Created';
-  page.append(img);
-}
-function render() {
-  const p = PARTS[cur.part];
-  $('#msg').textContent = '';
-  $('#finishBtn').hidden = true;
-  $('#nextPartBtn').hidden = true;
-  if (cur.part === 0) { renderAccess(); $('#reader').scrollTop = 0; progress(); return; }
-  const page = $('#page');
-  page.textContent = '';
-  if (!access) { lockedNote('This book opens once your payment is confirmed. Go back to the first page to send your request.'); return; }
-  if (!unlocked(cur.part)) { lockedNote('This part opens when you finish the one before it.'); return; }
-  if (p.id === 'ded') renderDedication(page, p);
-  else if (p.id === 'back') renderBackCover(page);
-  else {
-    if (p.title && p.label) { page.append(el('p', 'kicker', p.label)); page.append(el('h2', '', p.title)); }
-    else page.append(el('h2', '', p.title || p.label));
-    if (!p.paras.length) page.append(el('p', 'lockmsg', 'This part is being prepared. Check back soon.'));
-    p.paras.forEach((t, k) => {
-      if (t === '* * *') page.append(el('div', 'orn', '✦  ✦  ✦'));
-      else page.append(el('p', k === 0 ? 'lead' : '', t));
-    });
+function pageFor(pages, pos) {
+  if (!pos) return 0;
+  let idx = 0;
+  for (let i = 0; i < pages.length; i++) {
+    const s = pages[i].start;
+    if (s.pi < pos.pi || (s.pi === pos.pi && s.off <= pos.off)) idx = i; else break;
   }
-  $('#finishBtn').hidden = false;
-  $('#nextPartBtn').hidden = false;
+  return idx;
+}
+function layoutKey() { return probe.clientWidth + 'x' + probe.clientHeight + 'x' + rs.s; }
+
+function makePages(p) {
+  RD.waiting = false; RD.special = false;
+  if (!access && !isAdminUser()) { RD.special = true; return [{ specs: [{ t: 'note', x: 'This book opens once your payment is confirmed. Go back to Get access to send your request.' }], start: { pi: -1, off: 0 } }]; }
+  if (!unlocked(cur.part)) { RD.special = true; return [{ specs: [{ t: 'note', x: 'This part opens when you finish the one before it.' }], start: { pi: -1, off: 0 } }]; }
+  if (p.no && !p.paras.length && !full) { RD.waiting = true; RD.special = true; return [{ specs: [{ t: 'note', x: 'Opening your chapter…' }], start: { pi: -1, off: 0 } }]; }
+  if (p.id === 'ded') { RD.special = true; return [{ specs: [{ t: 'ded', p }], start: { pi: -1, off: 0 } }]; }
+  if (p.id === 'back') { RD.special = true; return [{ specs: [{ t: 'back' }], start: { pi: -1, off: 0 } }]; }
+  if (!p.paras.length) { RD.special = true; return [{ specs: [{ t: 'h2', x: p.title || p.label }, { t: 'note', x: 'This part is being prepared. Check back soon.' }], start: { pi: -1, off: 0 } }]; }
+  return paginate(p);
+}
+function paintPage(i, dir) {
+  RD.idx = i;
+  const old = Array.from(stage.querySelectorAll('.pg:not(.probe)'));
+  const pg = el('div', 'pg' + (RD.special ? ' scroll' : ''));
+  const c = el('div', 'pgc'); fill(c, RD.pages[i].specs); pg.append(c);
+  if (dir) pg.style.transform = 'translateX(' + (dir * 26) + 'px)';
+  else pg.style.transition = 'none';
+  stage.append(pg);
+  stretch(c, i);
+  old.forEach((o, k) => {
+    if (!dir || k < old.length - 1) { o.remove(); return; }
+    o.classList.add(dir > 0 ? 'out-l' : 'out-r'); setTimeout(() => o.remove(), 320);
+  });
+  if (dir) requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.transform = ''; pg.classList.add('in'); }));
+  else { pg.classList.add('in'); requestAnimationFrame(() => { pg.style.transition = ''; }); }
+  controls(); savePos();
+}
+/* spread the small leftover space over the lines so the page reaches the bottom (not on the last page of a part) */
+function stretch(c, i) {
+  c.style.lineHeight = '';
+  if (RD.special || i >= RD.pages.length - 1) return;
+  const H = availH(), left = H - c.offsetHeight;
+  if (left <= 2) return;
+  const lh = parseFloat(getComputedStyle(c).lineHeight) || rs.s * 1.62;
+  let lines = 0; c.querySelectorAll('p:not(.kicker)').forEach((p) => { lines += Math.max(1, Math.round(p.offsetHeight / lh)); });
+  if (!lines) return;
+  const extra = Math.floor(Math.min(left / lines, lh * 0.2) * 10) / 10;
+  c.style.lineHeight = (lh + extra) + 'px';
+  if (c.offsetHeight > H) c.style.lineHeight = '';
+}
+function controls(keepMsg) {
+  const n = RD.pages.length, i = RD.idx, p = PARTS[cur.part];
+  $('#rProg').style.transform = 'scaleX(' + (n ? (i + 1) / n : 0) + ')';
+  $('#pageInfo').textContent = RD.special ? '' : (i + 1) + ' / ' + n;
+  $('#prevBtn').disabled = i === 0;
+  if (!keepMsg) $('#msg').textContent = '';
+  const nb = $('#nextBtn');
+  const lastPage = i >= n - 1;
+  if (RD.special && RD.waiting) { nb.hidden = true; return; }
+  nb.hidden = false;
+  if (!lastPage) { nb.className = 'ibtn'; nb.textContent = '›'; nb.setAttribute('aria-label', 'Next page'); return; }
+  nb.className = 'cta';
   const nx = cur.part + 1;
-  $('#nextPartBtn').textContent = nx < PARTS.length ? 'Next: ' + (PARTS[nx].title || PARTS[nx].label) : 'Back to contents';
-  $('#reader').scrollTop = 0;
-  progress();
+  if (!unlocked(cur.part)) { nb.className = 'cta'; nb.textContent = 'Back to contents'; return; }
+  if (isAdminUser() || finished(cur.part)) nb.textContent = nx < PARTS.length ? 'Next: ' + (PARTS[nx].title || PARTS[nx].label) : 'Back to contents';
+  else nb.textContent = 'Finish reading';
+}
+function openPart(i, o) {
+  o = o || {};
+  const p = PARTS[i]; if (!p) return;
+  if (view === 'reader') { savePos(); }
+  cur = { part: i };
+  $('#rTitle').textContent = p.title || p.label;
+  if (unlocked(i)) { flushTime(); tickId = p.id; tickAt = Date.now(); }
+  const saved = (o.keep && !RD.waiting && RD.pages[RD.idx]) ? RD.pages[RD.idx].start : (posMap()[pkey(p)] || null);
+  if (view !== 'reader') go('reader', !!o.replace);
+  RD.pid = p.id;
+  RD.pages = makePages(p); RD.key = layoutKey();
+  paintPage(pageFor(RD.pages, saved), 0);
+  resumeTune();
+}
+function relayout() {
+  if (view !== 'reader' || RD.waiting || !PARTS[cur.part]) return;
+  const pos = RD.pages[RD.idx] ? RD.pages[RD.idx].start : null;
+  RD.pages = makePages(PARTS[cur.part]); RD.key = layoutKey();
+  paintPage(pageFor(RD.pages, pos), 0);
+}
+function onPrev() { if (RD.idx > 0) paintPage(RD.idx - 1, -1); }
+function onNext() {
+  if (RD.idx < RD.pages.length - 1) { paintPage(RD.idx + 1, 1); return; }
+  const i = cur.part;
+  if (!unlocked(i)) { back(); return; }
+  if (isAdminUser() || finished(i)) advance(); else finish();
+}
+function advance() {
+  const nx = cur.part + 1;
+  if (nx >= PARTS.length) { back(); return; }
+  openPart(nx);
 }
 async function finish() {
-  const i = cur.part;
-  const p = PARTS[i];
-  const spent = (Date.now() - (started[p.id] || Date.now())) / 1000;
-  if (!isAdminUser() && spent < p.minSec) {
+  const i = cur.part, p = PARTS[i];
+  if (!isAdminUser() && spentSec(p) < p.minSec) {
     $('#msg').textContent = 'Finish reading 🥲 This part takes ' + minutesText(p) + ' to read properly. Take your time and try again.';
     return;
   }
+  const btn = $('#nextBtn'); btn.disabled = true;
   try {
-    if (isAdminUser()) {
-      // Admin reads freely; progress is not saved for the admin account.
-    } else if (p.no) {
+    if (isAdminUser()) { /* the admin reads freely; nothing is saved for the admin account */ }
+    else if (p.no) {
       await setDoc(doc(db, 'bookProgress', user.uid), { chapters: p.no, done, upd: Date.now() }, { merge: true });
       chaptersDone = p.no;
     } else {
@@ -670,135 +1005,209 @@ async function finish() {
       done = next;
     }
   } catch (e) {
+    btn.disabled = false;
     toast('Could not save your progress. Check your connection and try again.');
     return;
   }
-  if (p.no) buildParts(await loadChapters());
-  const nx = i + 1;
-  if (nx < PARTS.length) {
-    toast('Next: ' + (PARTS[nx].title || PARTS[nx].label) + ' is open');
-    openPart(nx);
-  } else if (p.no) {
-    toast('The next chapter opens once it is published.');
-    showContents();
-  } else {
-    toast('You have reached the end. Thank you for reading. 🥲');
-    showContents();
-  }
-}
-// Contents slides up over the page and slides back down, instead of appearing as a small list.
-function setContents(on) {
-  const c = $('#contents');
-  if (on) {
-    c.hidden = false;
-    requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('show')));
-  } else {
-    c.classList.remove('show');
-    clearTimeout(setContents.t);
-    setContents.t = setTimeout(() => { c.hidden = true; }, 480);
-  }
-}
-function showContents() {
-  const list = $('#clist');
-  list.textContent = '';
-  PARTS.forEach((p, i) => {
-    const isDone = loaded && finished(i);
-    const open = loaded && unlocked(i);
-    const b = el('button', 'citem');
-    b.type = 'button';
-    b.disabled = !open;
-    let status = loaded ? 'Locked' : 'Checking';
-    let cls = '';
-    if (isDone) { status = 'Read'; cls = 'read'; }
-    else if (open && i === cur.part) status = 'Reading';
-    else if (open) status = 'Open';
-    const label = i === 0 ? 'Get access' : (p.title || p.label);
-    b.append(el('span', 'cn', String(i).padStart(2, '0')), el('span', 'ct', label), el('span', 'cs ' + cls, status));
-    if (open) b.onclick = () => openPart(i);
-    list.append(b);
-  });
-  setContents(true);
+  btn.disabled = false;
+  if (p.no) { const keepId = p.id; buildParts(await loadChapters()); cur.part = Math.max(0, PARTS.findIndex((x) => x.id === keepId)); }
+  writeCache();
+  const nx = cur.part + 1;
+  if (nx < PARTS.length) { toast('Next: ' + (PARTS[nx].title || PARTS[nx].label) + ' is open'); openPart(nx); }
+  else { toast(p.no ? 'The next chapter opens once it is published.' : 'You have reached the end. Thank you for reading. 🥲'); back(); }
 }
 
-/* ---------- wiring ---------- */
+/* ================= wiring ================= */
 $('#coverBtn').addEventListener('click', openBook);
 $('#openBtn').addEventListener('click', openBook);
-$('#backShelf').addEventListener('click', closeBook);
-$('#finishBtn').addEventListener('click', finish);
-$('#nextPartBtn').addEventListener('click', goNext);
-$('#closeContents').addEventListener('click', () => setContents(false));
-$('#reader').addEventListener('scroll', progress, { passive: true });
+$('#cBack').addEventListener('click', back);
+$('#aBack').addEventListener('click', back);
+$('#rBack').addEventListener('click', back);
+$('#prevBtn').addEventListener('click', onPrev);
+$('#nextBtn').addEventListener('click', onNext);
+$('#homeLink').addEventListener('click', (e) => { if (EMBED) { e.preventDefault(); toParent({ t: 'close' }); } });
 document.addEventListener('keydown', (e) => {
-  if ($('#reader').hidden) return;
-  if (e.key === 'Escape') closeBook();
+  if (e.key === 'Escape') { if (view !== 'shelf') back(); return; }
+  if (view !== 'reader' || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') onNext(); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') onPrev();
 });
+let tx = 0, ty = 0, tt = 0;
+stage.addEventListener('touchstart', (e) => { if (e.touches.length !== 1) return; tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now(); }, { passive: true });
+stage.addEventListener('touchend', (e) => {
+  const t = e.changedTouches[0]; const dx = t.clientX - tx, dy = t.clientY - ty;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - tt < 700) { if (dx < 0) onNext(); else onPrev(); }
+}, { passive: true });
+stage.addEventListener('click', (e) => {
+  if (RD.special || String(window.getSelection && window.getSelection()).length) return;
+  const r = stage.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width;
+  if (x < 0.2) onPrev(); else if (x > 0.8) onNext();
+});
+window.addEventListener('pagehide', () => { savePos(); flushTime(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { savePos(); flushTime(); tickAt = 0; if (tune) tune.pause(); }
+  else { if (tickId && view === 'reader') tickAt = Date.now(); if (tune) tune.resume(); }
+});
+let rzT = 0;
+new ResizeObserver(() => {
+  clearTimeout(rzT);
+  rzT = setTimeout(() => { if (view === 'reader' && layoutKey() !== RD.key) relayout(); }, 160);
+}).observe(stage);
 
-/* ---------- text size and theme (kept on this phone) ---------- */
-let rs = { t: 'dark', s: 19 };
+/* ---------- text size, colour (kept on this phone) ---------- */
+let rs = { t: 'dark', s: 20, tune: 'off' };
 try { rs = Object.assign(rs, JSON.parse(localStorage.getItem('lm:book:reader') || '{}')); } catch (e) {}
 function applyReader() {
-  const r = $('#reader');
+  const r = $('#s-reader');
   r.classList.remove('sepia', 'light');
   if (rs.t !== 'dark') r.classList.add(rs.t);
   r.style.setProperty('--fs', rs.s + 'px');
   document.querySelectorAll('.sw').forEach((b) => b.classList.toggle('on', b.dataset.theme === rs.t));
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = '#1c0b11';
 }
 function saveReader() { try { localStorage.setItem('lm:book:reader', JSON.stringify(rs)); } catch (e) {} }
 $('#aaBtn').addEventListener('click', () => { $('#aaPanel').hidden = !$('#aaPanel').hidden; });
+document.addEventListener('pointerdown', (e) => {
+  const pn = $('#aaPanel'); if (pn.hidden) return;
+  if (!pn.contains(e.target) && !$('#aaBtn').contains(e.target)) pn.hidden = true;
+});
 document.querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () => { rs.t = b.dataset.theme; applyReader(); saveReader(); }));
-$('#szUp').addEventListener('click', () => { rs.s = Math.min(26, rs.s + 1); applyReader(); saveReader(); progress(); });
-$('#szDn').addEventListener('click', () => { rs.s = Math.max(15, rs.s - 1); applyReader(); saveReader(); progress(); });
+function resize(d) { const n = Math.max(16, Math.min(30, rs.s + d)); if (n === rs.s) return; rs.s = n; applyReader(); saveReader(); relayout(); }
+$('#szUp').addEventListener('click', () => resize(1));
+$('#szDn').addEventListener('click', () => resize(-1));
 applyReader();
 
-/* ---------- Harmony: a soft chord that swells and breathes while you read ---------- */
-let harm = null;
-function startHarmony() {
-  if (harm) return;
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) { toast('Sound is not supported on this phone.'); return; }
-  const ctx = new AC();
-  const master = ctx.createGain();
-  master.gain.setValueAtTime(0, ctx.currentTime);
-  master.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 4);
-  const filt = ctx.createBiquadFilter();
-  filt.type = 'lowpass'; filt.frequency.value = 900;
-  filt.connect(master); master.connect(ctx.destination);
-  const notes = [130.81, 164.81, 196.0, 261.63, 329.63]; // C3 E3 G3 C4 E4
-  const oscs = [];
-  notes.forEach((f) => {
-    [-7, 7].forEach((d) => {
-      const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = d;
-      const g = ctx.createGain(); g.gain.value = 0.5 / notes.length;
-      o.connect(g).connect(filt); o.start(); oscs.push(o);
-    });
-  });
-  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.06;
-  const lg = ctx.createGain(); lg.gain.value = 0.025;
-  lfo.connect(lg).connect(master.gain); lfo.start(); oscs.push(lfo);
-  harm = { ctx, master, oscs };
-  setHarmonyUI(true);
+/* ================= Tunes: harmony chords played softly, or the songs from the Lemba app ================= */
+const mf = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const TUNES = [
+  { id: 'harmony', name: 'Harmony', bar: 9, chords: [[48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 52, 57], [43, 50, 55, 59]], arp: [0, 2, 1, 3, 2, 1, 3, 2] },
+  { id: 'evening', name: 'Evening', bar: 10, chords: [[45, 52, 57, 60], [41, 48, 53, 57], [48, 52, 55, 60], [40, 47, 52, 55]], arp: [0, 1, 2, 1, 3, 2, 1, 0] },
+  { id: 'dawn', name: 'Dawn', bar: 8, chords: [[50, 57, 62, 66], [45, 52, 57, 61], [47, 54, 59, 62], [43, 50, 55, 59]], arp: [0, 1, 2, 3, 2, 1, 2, 3] },
+  { id: 't1', name: 'Head in the clouds', src: '../audio/head-in-the-clouds.mp3' },
+  { id: 't2', name: 'Lovely', src: '../audio/lovely.mp3' },
+  { id: 't3', name: 'Short loop', src: '../audio/short-loop.mp3' }
+];
+let tune = null;
+function tuneUI() {
+  const id = tune ? tune.id : 'off';
+  document.querySelectorAll('.tn2').forEach((b) => b.classList.toggle('on', b.dataset.tune === id));
 }
-function stopHarmony() {
-  if (!harm) return;
-  const h = harm; harm = null;
-  const t = h.ctx.currentTime;
-  h.master.gain.cancelScheduledValues(t);
-  h.master.gain.setValueAtTime(h.master.gain.value, t);
-  h.master.gain.linearRampToValueAtTime(0, t + 1.2);
-  setTimeout(() => { h.oscs.forEach((o) => { try { o.stop(); } catch (e) {} }); h.ctx.close().catch(() => {}); }, 1400);
-  setHarmonyUI(false);
+function fade(a, to, ms, cb) {
+  const from = a.volume, steps = 16; let k = 0;
+  clearInterval(a._f);
+  a._f = setInterval(() => {
+    k++; a.volume = Math.max(0, Math.min(1, from + (to - from) * k / steps));
+    if (k >= steps) { clearInterval(a._f); if (cb) cb(); }
+  }, ms / steps);
 }
-function setHarmonyUI(on) {
-  const btn = $('#harmBtn');
-  btn.textContent = on ? 'On' : 'Off';
-  btn.classList.toggle('on', on);
-  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+function stopTune() {
+  if (!tune) return;
+  const t = tune; tune = null; t.stop(); tuneUI();
 }
-$('#harmBtn').addEventListener('click', () => { if (harm) stopHarmony(); else startHarmony(); });
-document.addEventListener('visibilitychange', () => {
-  if (!harm) return;
-  if (document.hidden) harm.ctx.suspend(); else harm.ctx.resume();
-});
+function startTune(id) {
+  stopTune();
+  const d = TUNES.find((x) => x.id === id);
+  if (!d) return;
+  if (d.src) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const plain = () => {       // fallback if the song cannot be decoded
+      const a = new Audio(d.src); a.loop = true; a.volume = 0; a.preload = 'auto';
+      a.play().then(() => fade(a, 0.35, 2000)).catch(() => { if (tune && tune.id === id) { tune = null; tuneUI(); } toast('This tune could not play right now.'); });
+      tune = { id, stop() { fade(a, 0, 900, () => a.pause()); }, pause() { a.pause(); }, resume() { a.play().catch(() => {}); } };
+    };
+    if (!AC || !window.fetch) { plain(); }
+    else {
+      const ctx = new AC();
+      const master = ctx.createGain(); master.gain.value = 0.4; master.connect(ctx.destination);
+      let loop = null, dead = false;
+      const me = {
+        id,
+        stop() {
+          dead = true; if (loop) loop.halt();
+          const t0 = ctx.currentTime; master.gain.cancelScheduledValues(t0); master.gain.setValueAtTime(master.gain.value, t0); master.gain.linearRampToValueAtTime(0, t0 + 0.9);
+          setTimeout(() => { ctx.close().catch(() => {}); }, 1100);
+        },
+        pause() { ctx.suspend(); }, resume() { ctx.resume(); }
+      };
+      tune = me;
+      fetch(d.src).then((r) => { if (!r.ok) throw new Error('x'); return r.arrayBuffer(); })
+        .then((b) => new Promise((ok, no) => { const p = ctx.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }))
+        .then((buf) => {
+          if (dead) return;
+          // Finds the best spot where the end matches the start, then blends them so the restart cannot be heard.
+          loop = SeamlessLoop.start(ctx, buf, master);
+        })
+        .catch(() => { if (dead || tune !== me) return; dead = true; if (loop) loop.halt(); ctx.close().catch(() => {}); tune = null; plain(); });
+    }
+  } else {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { toast('Sound is not supported on this phone.'); return; }
+    const ctx = new AC();
+    const master = ctx.createGain(); master.gain.setValueAtTime(0, ctx.currentTime); master.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 3);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+    const dry = ctx.createGain(); dry.gain.value = 0.8;
+    const dly = ctx.createDelay(1.5); dly.delayTime.value = 0.42;
+    const fb = ctx.createGain(); fb.gain.value = 0.42; const wet = ctx.createGain(); wet.gain.value = 0.45;
+    const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 1800;
+    lp.connect(dry); dry.connect(master); lp.connect(dly); dly.connect(dlp); dlp.connect(fb); fb.connect(dly); dlp.connect(wet); wet.connect(master);
+    master.connect(ctx.destination);
+    function pad(t, notes, len) {
+      notes.forEach((m, k) => {
+        [['sine', 0], ['triangle', 6]].forEach(([type, det]) => {
+          const o = ctx.createOscillator(); o.type = type; o.frequency.value = mf(m); o.detune.value = det + (k % 2 ? 3 : -3);
+          const g = ctx.createGain(); const peak = (type === 'sine' ? 0.055 : 0.02);
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 2.4);
+          g.gain.setValueAtTime(peak, t + len - 2.6); g.gain.linearRampToValueAtTime(0, t + len + 1.6);
+          o.connect(g); g.connect(lp); o.start(t); o.stop(t + len + 1.8);
+        });
+      });
+    }
+    function pluck(t, m) {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = mf(m);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, t + 2.6);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t + 2.7);
+    }
+    let step = 0, next = ctx.currentTime + 0.2;
+    function schedule() {
+      while (next < ctx.currentTime + 3) {
+        const ch = d.chords[step % d.chords.length];
+        pad(next, ch, d.bar);
+        const hi = ch.map((m) => m + 12).concat(ch.map((m) => m + 24));
+        const gap = d.bar / d.arp.length;
+        d.arp.forEach((ix, k) => pluck(next + 0.6 + k * gap, hi[ix % hi.length]));
+        next += d.bar; step++;
+      }
+    }
+    schedule();
+    const timer = setInterval(schedule, 1000);
+    tune = {
+      id,
+      stop() {
+        clearInterval(timer);
+        const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + 1.2);
+        setTimeout(() => { ctx.close().catch(() => {}); }, 1500);
+      },
+      pause() { ctx.suspend(); }, resume() { ctx.resume(); }
+    };
+  }
+  rs.tune = id; saveReader(); tuneUI();
+}
+function resumeTune() { if (rs.tune && rs.tune !== 'off' && !tune) startTune(rs.tune); }
+(function buildTunes() {
+  const box = $('#tunes');
+  const mk = (id, name) => {
+    const b = el('button', 'tn2', name); b.type = 'button'; b.dataset.tune = id;
+    b.addEventListener('click', () => { if (id === 'off') { stopTune(); rs.tune = 'off'; saveReader(); } else startTune(id); });
+    box.append(b);
+  };
+  mk('off', 'Off');
+  TUNES.forEach((t) => mk(t.id, t.name));
+  tuneUI();
+})();
+
+/* start: shelf is the first screen */
+renderContents();
+setScreen('shelf');
+toParent({ t: 'ready' });
 </script>
 </body>
 </html>
