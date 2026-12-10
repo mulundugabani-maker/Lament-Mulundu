@@ -1055,9 +1055,6 @@ dialog.reader .rc .ib:focus:not(:focus-visible){outline:none}
 .bkad-form textarea{min-height:260px;resize:vertical;font-family:Georgia,'Times New Roman',serif;line-height:1.6;font-size:16px}
 .bkad-acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .bkad-count{font-size:12px;color:#a8a296}
-.bkad-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:5px}.bkad-bar i{display:block;height:100%;background:#D9B26B;border-radius:4px}
-#bkAdminBody{transition:opacity .2s ease}#bkAdminBody.bkad-busy{opacity:.55;pointer-events:none}
-.bkad-ok,.bkad-err{animation:bkIn .3s ease}
 .bkad-chk{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:0;text-transform:none;color:#F3EFE6}
 </style>
 <style id="v12">
@@ -2117,157 +2114,13 @@ function renderXFeed(){var w=$('#xfeedW'),b=$('#xfeed');if(!w||!b)return;
 var _rh=renderHL;renderHL=function(){_rh.apply(this,arguments);renderXFeed()};
 var _dn=decorateNew;decorateNew=function(){_dn.apply(this,arguments);renderXFeed()};
 
-/* ---- seamless music loop ---- */
-/* SeamlessLoop: plays a decoded song again and again so the restart cannot be heard.
-   1. cuts silence off the start and end of the file
-   2. skips the slow fade-in of the intro on the second and later rounds
-   3. looks for the spot near the end where the music matches the start (beat and notes line up)
-   4. overlaps the end and the start there with a smooth fade (no dip in loudness)            */
-(function (root) {
-  var CN = 256;
-
-  function curves(t) {            /* t=0: equal-power fade (different music), t=1: straight fade (matching music) */
-    var a = new Float32Array(CN), b = new Float32Array(CN);
-    for (var i = 0; i < CN; i++) {
-      var x = i / (CN - 1);
-      a[i] = (1 - t) * Math.sin(x * Math.PI / 2) + t * x;
-      b[i] = (1 - t) * Math.cos(x * Math.PI / 2) + t * (1 - x);
-    }
-    return { inn: a, out: b };
-  }
-
-  function down(ch, nch, f, from, count) {
-    var m = Math.max(0, Math.floor(count / f)), d = new Float32Array(m), inv = 1 / (f * nch);
-    for (var i = 0; i < m; i++) {
-      var s = 0, base = from + i * f;
-      for (var c = 0; c < nch; c++) { var x = ch[c]; for (var j = 0; j < f; j++) s += x[base + j]; }
-      d[i] = s * inv;
-    }
-    return d;
-  }
-
-  /* where (in samples after the loop start) does the music best repeat itself? */
-  function search(ch, nch, f, aS, bS, wS, loS, hiS, bias, amp, step) {
-    var W = Math.floor(wS / f); if (W < 8) return null;
-    var loD = Math.ceil(loS / f), hiD = Math.floor(hiS / f);
-    var head = down(ch, nch, f, aS, W * f);
-    var tb = aS + loD * f, cnt = bS + 1 - tb; if (cnt < W * f) return null;
-    var tail = down(ch, nch, f, tb, cnt);
-    var maxIdx = Math.min(hiD - loD, tail.length - W); if (maxIdx < 0) return null;
-    var q = new Float64Array(tail.length + 1), i, eh = 0;
-    for (i = 0; i < tail.length; i++) q[i + 1] = q[i] + tail[i] * tail[i];
-    for (i = 0; i < W; i++) eh += head[i] * head[i];
-    if (eh < 1e-9) return null;
-    var best = -9, bi = 0, bc = 0;
-    for (var p = 0; p <= maxIdx; p++) {
-      var dot = 0;
-      for (i = 0; i < W; i += step) dot += head[i] * tail[p + i];
-      dot *= step;
-      var et = q[p + W] - q[p]; if (et < 1e-12) continue;
-      var c = dot / Math.sqrt(eh * et);
-      var r = amp ? Math.sqrt(Math.min(eh, et) / Math.max(eh, et)) : 1;
-      var sc = c * r + bias * (maxIdx ? p / maxIdx : 0);
-      if (sc > best) { best = sc; bi = p; bc = c; }
-    }
-    return { p: (loD + bi) * f, c: bc };
-  }
-
-  function analyze(buf) {
-    var sr = buf.sampleRate, n = buf.length, nch = Math.min(2, buf.numberOfChannels), ch = [], c, i;
-    for (c = 0; c < nch; c++) ch.push(buf.getChannelData(c));
-    var thr = 0.003, a = 0, b = n - 1, hit;
-    for (; a < n - 1; a++) { hit = false; for (c = 0; c < nch; c++) if (Math.abs(ch[c][a]) > thr) { hit = true; break; } if (hit) break; }
-    for (; b > a; b--) { hit = false; for (c = 0; c < nch; c++) if (Math.abs(ch[c][b]) > thr) { hit = true; break; } if (hit) break; }
-    var U = b + 1 - a;
-    /* where does the music reach its normal loudness? (the loop restarts from there, not from the soft intro) */
-    var blk = Math.max(64, Math.round(sr * 0.25)), nb = Math.floor(U / blk), a2 = a;
-    if (nb >= 8) {
-      var rms = [];
-      for (var k = 0; k < nb; k++) { var s = 0, o = a + k * blk, m = 0; for (i = 0; i < blk; i += 8) { var v = ch[0][o + i]; s += v * v; m++; } rms.push(Math.sqrt(s / m)); }
-      var med = rms.slice().sort(function (x, y) { return x - y; })[nb >> 1], lim = Math.floor(nb * 0.35), j = 0;
-      while (j < lim && rms[j] < 0.6 * med) j++;
-      if (j < lim) a2 = a + j * blk;
-    }
-    /* loudness: quiet files are lifted to a comfortable level (a limiter below keeps them from clipping) */
-    var pk = 0, ss = 0, sc = 0, v2;
-    for (c = 0; c < nch; c++) { var dd = ch[c]; for (i = a; i <= b; i++) { v2 = dd[i]; if (v2 < 0) v2 = -v2; if (v2 > pk) pk = v2; } }
-    for (i = a; i <= b; i += 7) { v2 = ch[0][i]; ss += v2 * v2; sc++; }
-    var rmsAll = Math.sqrt(ss / Math.max(1, sc)), gain = 1;
-    if (rmsAll > 1e-4 && pk > 1e-4) gain = Math.max(1, Math.min(0.2 / rmsAll, 2 / pk, 8));
-    var L = b + 1 - a2;
-    var xfS = Math.round(Math.min(4, Math.max(0.3, (L / sr) * 0.12)) * sr);
-    if (L < sr * 1.2) xfS = Math.floor(L / 4);
-    var PmaxS = L - xfS, PminS = Math.max(PmaxS - 12 * sr, Math.floor(0.55 * L)), P = PmaxS, corr = 0;
-    if (PminS < PmaxS && xfS > 256) {
-      var f1 = Math.max(1, Math.round(sr / 750)), f2 = Math.max(1, Math.round(sr / 3000));
-      var r = search(ch, nch, f1, a2, b, xfS, PminS, PmaxS, 0.03, true, 2);
-      if (r) {
-        var r2 = search(ch, nch, f2, a2, b, xfS, r.p - f1 * 2, r.p + f1 * 2, 0, false, 1);
-        if (r2) r = r2;
-        var r3 = search(ch, nch, 1, a2, b, Math.min(xfS, sr), r.p - f2 * 2, r.p + f2 * 2, 0, false, 1);
-        if (r3) r = r3;
-        P = Math.min(PmaxS, Math.max(PminS, r.p)); corr = r.c;
-      }
-    }
-    return { first: a / sr, loop: a2 / sr, P: P / sr, xf: xfS / sr, c: corr, gain: gain, t: Math.max(0, Math.min(1, (corr - 0.2) / 0.5)) };
-  }
-
-  function fallback(buf) {
-    var d = buf.duration, xf = Math.min(2.5, d / 3);
-    return { first: 0, loop: 0, P: d - xf, xf: xf, c: 0, t: 0, gain: 1 };
-  }
-
-  function start(ctx, buf, dest, opts) {
-    opts = opts || {};
-    var plan; try { plan = analyze(buf); } catch (e) { plan = fallback(buf); }
-    if (!(plan.P > 0.2 && plan.xf > 0.01)) plan = fallback(buf);
-    var cv = curves(plan.t), look = opts.lookahead || 10;
-    var pre = ctx.createGain(); pre.gain.value = plan.gain || 1;
-    var lim = ctx.createDynamicsCompressor();
-    lim.threshold.value = -3; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.2;
-    pre.connect(lim); lim.connect(dest);
-    var srcs = [], timer = null, dead = false, nextAt = ctx.currentTime + 0.15, k = 0;
-    function one(when, off, len, fi) {
-      var s = ctx.createBufferSource(); s.buffer = buf;
-      var g = ctx.createGain(); g.gain.value = 0;
-      g.gain.setValueCurveAtTime(cv.inn, when, fi);
-      g.gain.setValueCurveAtTime(cv.out, when + len - plan.xf, plan.xf);
-      s.connect(g); g.connect(pre); s.start(when, off, len);
-      srcs.push(s);
-      s.onended = function () { var i = srcs.indexOf(s); if (i >= 0) srcs.splice(i, 1); try { g.disconnect(); } catch (e) {} };
-    }
-    function schedule() {
-      while (nextAt < ctx.currentTime + look) {
-        if (k === 0) {
-          var lead = plan.loop - plan.first;
-          one(nextAt, plan.first, lead + plan.P + plan.xf, Math.min(1.5, plan.xf));
-          nextAt += lead + plan.P;
-        } else {
-          one(nextAt, plan.loop, plan.P + plan.xf, plan.xf);
-          nextAt += plan.P;
-        }
-        k++;
-      }
-    }
-    function tick() { if (dead) return; schedule(); timer = setTimeout(tick, 1000); }
-    tick();
-    return {
-      plan: plan,
-      halt: function () { dead = true; clearTimeout(timer); },
-      stop: function () { dead = true; clearTimeout(timer); srcs.slice().forEach(function (s) { try { s.stop(); } catch (e) {} }); try { pre.disconnect(); lim.disconnect(); } catch (e) {} }
-    };
-  }
-
-  root.SeamlessLoop = { analyze: analyze, start: start };
-})(typeof window !== 'undefined' ? window : this);
-
 /* ---- v6: calm music while reading (generated on the phone, plus optional audio files) ---- */
 var MU={ctx:null,master:null,ses:null,src:[],timers:[],el:null,vol:.5,id:'',fade:null};
 MU.auto=true;MU.last='';MU.n=0;try{var _mu=JSON.parse(localStorage.getItem('lm:mu')||'{}');if(typeof _mu.vol==='number')MU.vol=_mu.vol;if(_mu.auto===false)MU.auto=false;MU.last=_mu.last||'';MU.n=_mu.n||0}catch(e){}
 function muSave(){try{localStorage.setItem('lm:mu',JSON.stringify({vol:MU.vol,auto:MU.auto,last:MU.last,n:MU.n}))}catch(e){}}
 var FILE_TRACKS=[{id:'t1',name:'Head in the clouds',src:'audio/head-in-the-clouds.mp3'},{id:'t2',name:'Lovely',src:'audio/lovely.mp3'},{id:'t3',name:'Short loop',src:'audio/short-loop.mp3'}]; /* later: {id:'t1',name:'Slow evening',src:'audio/slow-evening.mp3'} */
 var GEN_TRACKS=[['pad','Evening'],['night','Night'],['piano','Soft piano']];
-function muCtx(){if(!MU.ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;MU.ctx=new A();MU.master=MU.ctx.createGain();MU.master.gain.value=Math.sqrt(MU.vol);MU.master.connect(MU.ctx.destination)}if(MU.ctx.state==='suspended')MU.ctx.resume();return MU.ctx}
+function muCtx(){if(!MU.ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;MU.ctx=new A();MU.master=MU.ctx.createGain();MU.master.gain.value=MU.vol*MU.vol;MU.master.connect(MU.ctx.destination)}if(MU.ctx.state==='suspended')MU.ctx.resume();return MU.ctx}
 function muNoise(c){var b=c.createBuffer(1,c.sampleRate*3,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;var s=c.createBufferSource();s.buffer=b;s.loop=true;return s}
 function muFilter(c,type,f,q){var n=c.createBiquadFilter();n.type=type;n.frequency.value=f;if(q)n.Q.value=q;return n}
 function muBus(c){var bus=c.createGain(),wet=c.createGain();wet.gain.value=.4;[.19,.31,.43].forEach(function(t){var d=c.createDelay(1),fb=c.createGain(),lp=muFilter(c,'lowpass',2000);d.delayTime.value=t;fb.gain.value=.5;bus.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet)});bus.connect(MU.ses);wet.connect(MU.ses);return bus}
@@ -2283,19 +2136,8 @@ function muPlayGen(id){var c=muCtx();if(!c)return false;MU.ses=c.createGain();MU
     if(!day){var B=[440,523.25,587.33,659.25,783.99],bell=function(){muTone(c,bus,B[Math.floor(Math.random()*B.length)],c.currentTime+.05,.02,4.5,.05,'sine',3000);tm(bell,3800+Math.random()*4200)};tm(bell,2500)}}
   else if(id==='piano'){var N=[261.63,293.66,329.63,392,440,523.25,196,130.81],note=function(){var f=N[Math.floor(Math.random()*N.length)],t=c.currentTime+.05;muTone(c,bus,f,t,.012,4,.2,'triangle',2400);muTone(c,bus,f*2,t,.01,2.4,.05,'sine',3200);tm(note,1500+Math.random()*2200)};note()}
   return true}
-function muPlayFile(t){
-  var c=muCtx();if(!c||!window.fetch)return muPlayFileEl(t);
-  var ses=c.createGain();ses.gain.value=0;ses.gain.linearRampToValueAtTime(1,c.currentTime+.6);ses.connect(MU.master);MU.ses=ses;var my=ses;
-  fetch(t.src).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})
-  .then(function(b){return new Promise(function(ok,no){var p=c.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)})})
-  .then(function(buf){
-    if(MU.ses!==my)return;
-    /* finds the best spot where the end matches the start and blends them, so the restart cannot be heard */
-    MU.loop=SeamlessLoop.start(c,buf,my);
-  }).catch(function(){if(MU.ses===my){MU.ses=null;try{my.disconnect()}catch(e){}muPlayFileEl(t)}});
-}
-function muPlayFileEl(t){var a=new Audio(t.src);a.loop=true;a.volume=0;MU.el=a;a.play().catch(function(){});var v=0;clearInterval(MU.fade);MU.fade=setInterval(function(){v=Math.min(MU.vol,v+.05);a.volume=v;if(v>=MU.vol)clearInterval(MU.fade)},100)}
-function muStop(){var c=MU.ctx,ses=MU.ses,src=MU.src,el=MU.el,lp=MU.loop;MU.loop=null;if(lp){lp.halt();setTimeout(function(){lp.stop()},900)}MU.timers.forEach(clearTimeout);MU.timers=[];MU.src=[];MU.ses=null;MU.el=null;clearInterval(MU.fade);
+function muPlayFile(t){var a=new Audio(t.src);a.loop=true;a.volume=0;MU.el=a;a.play().catch(function(){});var v=0;clearInterval(MU.fade);MU.fade=setInterval(function(){v=Math.min(MU.vol,v+.05);a.volume=v;if(v>=MU.vol)clearInterval(MU.fade)},100)}
+function muStop(){var c=MU.ctx,ses=MU.ses,src=MU.src,el=MU.el;MU.timers.forEach(clearTimeout);MU.timers=[];MU.src=[];MU.ses=null;MU.el=null;clearInterval(MU.fade);
   if(ses&&c){ses.gain.cancelScheduledValues(c.currentTime);ses.gain.setValueAtTime(ses.gain.value,c.currentTime);ses.gain.linearRampToValueAtTime(0,c.currentTime+.7);setTimeout(function(){src.forEach(function(s){try{s.stop()}catch(e){}});try{ses.disconnect()}catch(e){}},900)}
   if(el){var v=el.volume,k=setInterval(function(){v=Math.max(0,v-.08);el.volume=v;if(v<=0){clearInterval(k);el.pause()}},60)}
   MU.id='';muPaint()}
@@ -2304,7 +2146,7 @@ function muPaint(){var s=$('#rSize');if(s)s.classList.toggle('mp',!!MU.id);[].fo
 function paintMusic(){var h=$('#rMusic');if(!h)return;var all=FILE_TRACKS.map(function(t){return [t.id,t.name]}).concat(GEN_TRACKS);
   h.innerHTML='<h4 style="margin-top:14px">Music while you read</h4><div class="rw mu">'+all.map(function(t){return '<button type="button" data-mu="'+t[0]+'">'+esc(t[1])+'</button>'}).join('')+'</div><div class="rw" style="align-items:center;gap:10px"><span class="mvs" aria-hidden="true">♪</span><input type="range" id="muVol" min="0" max="1" step=".05" value="'+MU.vol+'" aria-label="Music volume"></div><p class="mhint">Tap a sound to play it, tap again to stop. It stops when you close the piece.</p>';muPaint()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-mu]');if(!b)return;if(MU.id===b.dataset.mu){MU.auto=false;muSave();muStop()}else{MU.auto=true;MU.last=b.dataset.mu;muSave();muStart(b.dataset.mu)}});
-document.addEventListener('input',function(e){if(e.target.id!=='muVol')return;var v=+e.target.value;MU.vol=v;if(MU.master)MU.master.gain.value=Math.sqrt(v);if(MU.el)MU.el.volume=v;muSave()});
+document.addEventListener('input',function(e){if(e.target.id!=='muVol')return;var v=+e.target.value;MU.vol=v;if(MU.master)MU.master.gain.value=v*v;if(MU.el)MU.el.volume=v;muSave()});
 reader.addEventListener('close',function(){_mres='';muStop();hideTip()});
 var _mres='';document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(MU.id){_mres=MU.id;muStop()}}else if(_mres){var r=_mres;_mres='';if(reader.open&&MU.auto!==false)muStart(r)}});
 function showTip(){return;var t=$('#mTip');if(!t||!reader.open)return;try{if(localStorage.getItem('lm:mtip'))return;localStorage.setItem('lm:mtip','1')}catch(e){return}t.hidden=false;setTimeout(hideTip,9000)}
@@ -2344,11 +2186,12 @@ initAuth();
 <script>
 /* app download card on Home. APK = file in the downloads folder. When the app is on Google Play, put its link in PLAY. */
 (function(){
-  var APK='downloads/Lemba.apk',PLAY='';
+  var APK='https://github.com/mulundugabani-maker/lament-mulundu/releases/latest/download/Lemba.apk',PLAY='';
   var box=document.getElementById('getApp');if(!box)return;
   var btn=document.getElementById('getAppBtn'),hint=document.getElementById('getAppHint'),pwa=document.getElementById('getAppPwa'),ttl=document.getElementById('getAppT'),dp=null;
   var ua=navigator.userAgent||'',android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua),inApp=false;
   try{inApp=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true||(document.referrer||'').indexOf('android-app://')===0}catch(e){}
+  if(/LembaApp/.test(ua))inApp=true;
   if(inApp)return;
   if(android){
     if(PLAY){btn.href=PLAY;btn.removeAttribute('download');btn.target='_blank';btn.rel='noopener';btn.textContent='Get it on Google Play'}
@@ -2601,21 +2444,19 @@ renderAccount=function(){_ra2.apply(this,arguments);
   dlg.addEventListener('click',function(e){ if(e.target===dlg) dlg.close(); });
 
   function load(){
-    if(!box.children.length) box.append(h('p','bkad-m','Loading the book…')); else box.classList.add('bkad-busy');
+    if(!box.children.length) box.append(h('p','bkad-m','Loading the book…'));
     getFS().then(function(f){
       return Promise.all([
         f.m.getDocs(f.m.query(f.m.collection(f.db,'bookRequests'),f.m.where('status','==','pending'))),
         f.m.getDocs(f.m.collection(f.db,'book')),
-        f.m.getDoc(f.m.doc(f.db,'bookSettings','main')).catch(function(){return null}),
-        f.m.getDocs(f.m.collection(f.db,'bookAccess')).catch(function(e){return {docs:[],_err:e}}),
-        f.m.getDocs(f.m.collection(f.db,'bookProgress')).catch(function(e){return {docs:[],_err:e}})
-      ]).then(function(r){render(f,r[0],r[1],r[2],r[3],r[4])});
-    }).catch(function(e){box.classList.remove('bkad-busy');box.textContent='';box.append(h('p','bkad-err',explain(e)))});
+        f.m.getDoc(f.m.doc(f.db,'bookSettings','main')).catch(function(){return null})
+      ]).then(function(r){render(f,r[0],r[1],r[2])});
+    }).catch(function(e){box.textContent='';box.append(h('p','bkad-err',explain(e)))});
   }
 
-  function render(f,reqs,chs,set,acc,prog){
-    var keep=box.scrollTop, real=box;
-    box=document.createElement('div');   /* build off-screen, then swap in one go so nothing flashes */
+  function render(f,reqs,chs,set){
+    var keep=box.scrollTop;
+    box.textContent='';
     var cfg=Object.assign({earlyOn:true,earlyPrice:'K20',regularPrice:'K50',phones:[],details:''},(set&&set.exists&&set.exists())?set.data():{});
     var notice=flash?h('p',flash.cls,flash.text):h('p','bkad-m','');
     flash=null;
@@ -2677,35 +2518,6 @@ renderAccount=function(){_ra2.apply(this,arguments);
       acts.append(ok,no); card.append(main,acts); box.append(card);
     });
 
-    /* members: everyone with access, how far they have read, and a way to cancel */
-    var pubCount=chs.docs.filter(function(d){return d.data().published}).length;
-    var progBy={}; ((prog&&prog.docs)||[]).forEach(function(d){progBy[d.id]=d.data()});
-    function fdate(t){return t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'-'}
-    var mem=((acc&&acc.docs)||[]).map(function(d){var a=d.data(),p=progBy[d.id]||{};return {uid:d.id,name:a.name||'Reader',txn:a.txn||'',ts:a.ts||0,ch:+p.chapters||0,upd:p.upd||0}})
-      .sort(function(a,b){return (b.upd||b.ts)-(a.upd||a.ts)});
-    box.append(h('h3','bkad-h3','Members · '+mem.length));
-    if(acc&&acc._err) box.append(h('p','bkad-err',explain(acc._err)));
-    else if(!mem.length) box.append(h('p','bkad-m','No members yet. Readers you approve appear here with their progress.'));
-    mem.forEach(function(m){
-      var card=h('div','bkad-card'), main=h('div','bkad-main');
-      var pct=pubCount?Math.min(100,Math.round(m.ch/pubCount*100)):0;
-      main.append(h('b','',m.name),
-        h('span','bkad-s','Read '+m.ch+' of '+pubCount+' chapters ('+pct+'%)'),
-        h('span','bkad-s','Joined '+fdate(m.ts)+' · last read '+(m.upd?fdate(m.upd):'not started')+(m.txn?' · Txn '+m.txn:'')));
-      var bar=h('div','bkad-bar'), fl=h('i'); fl.style.width=pct+'%'; bar.append(fl); main.append(bar);
-      var cx=h('button','bkad-btn','Cancel'); cx.type='button';
-      var armed=false, tm=0;
-      cx.onclick=function(){
-        if(!armed){ armed=true; cx.textContent='Tap again to confirm'; cx.style.color='#ff9d8a'; cx.style.borderColor='#ff9d8a';
-          tm=setTimeout(function(){armed=false;cx.textContent='Cancel';cx.style.color='';cx.style.borderColor=''},4000); return; }
-        clearTimeout(tm); cx.disabled=true; cx.textContent='Cancelling…';
-        f.m.deleteDoc(f.m.doc(f.db,'bookAccess',m.uid))
-          .then(function(){ flash={cls:'bkad-ok',text:'Subscription cancelled for '+m.name+'. They can no longer read the book.'}; load(); })
-          .catch(function(e){ cx.disabled=false; cx.textContent='Cancel'; notice.className='bkad-err'; notice.textContent=explain(e); });
-      };
-      card.append(main,cx); box.append(card);
-    });
-
     box.append(h('h3','bkad-h3','Chapters · '+chs.docs.length));
     var list=chs.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(a,b){return (a.order||0)-(b.order||0)});
     if(!list.length) box.append(h('p','bkad-m','No chapters yet. Start with a new chapter below.'));
@@ -2723,8 +2535,7 @@ renderAccount=function(){_ra2.apply(this,arguments);
     var nw=h('button','bkad-new','+  New chapter'); nw.type='button';
     nw.onclick=function(){form(null)}; box.append(nw);
     var fwrap=h('div',''); box.append(fwrap);
-    real.replaceChildren.apply(real,Array.prototype.slice.call(box.childNodes));
-    box=real; box.classList.remove('bkad-busy'); box.scrollTop=keep;
+    box.scrollTop=keep;
 
     function form(c){
       fwrap.textContent='';
@@ -2915,69 +2726,5 @@ dialog.reader p,dialog.reader li,dialog.reader blockquote{text-align:left!import
 /* respect reduced-motion and keep scrolling light */
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-
-<style id="book-layer-css">
-#bookLayer{position:fixed;inset:0;z-index:9990;background:#1c0b11;transform:translateY(22px);opacity:0;visibility:hidden;
-  transition:transform .32s cubic-bezier(.22,.8,.24,1),opacity .32s ease,visibility 0s linear .32s}
-#bookLayer.on{transform:none;opacity:1;visibility:visible;transition-delay:0s}
-#bookLayer iframe{display:block;width:100%;height:100%;border:0;background:#1c0b11}
-@media (prefers-reduced-motion:reduce){#bookLayer{transition-duration:.01s}}
-</style>
-<script id="book-layer-js">
-/* The book lives in its own page (book/), but it opens in a layer on top of the app. Closing it just hides the layer,
-   so the app is exactly as you left it: no refresh, no sign-in screen. If anything is unsupported, the plain link still works. */
-(function(){
-  if(!/^https?:$/.test(location.protocol)||!window.postMessage||!window.history||!history.pushState) return;
-  var layer=null,frame=null,ready=false,open=false,depth=0,skip=false;
-  function insets(){
-    var d=document.createElement('div');
-    d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
-    document.body.appendChild(d);var c=getComputedStyle(d);
-    var r={top:parseFloat(c.paddingTop)||0,right:parseFloat(c.paddingRight)||0,bottom:parseFloat(c.paddingBottom)||0,left:parseFloat(c.paddingLeft)||0};
-    d.remove();return r;
-  }
-  function post(t,x){try{frame.contentWindow.postMessage(Object.assign({lm:'book-parent',t:t},x||{}),location.origin)}catch(e){}}
-  function build(){
-    if(layer) return;
-    layer=document.createElement('div');layer.id='bookLayer';layer.setAttribute('aria-hidden','true');
-    frame=document.createElement('iframe');frame.title='The Burden of Being Created';frame.src='book/';frame.setAttribute('allow','autoplay');
-    layer.appendChild(frame);document.body.appendChild(layer);
-  }
-  function openBook(){
-    if(open) return;
-    build();open=true;
-    layer.classList.add('on');layer.removeAttribute('aria-hidden');
-    try{history.pushState({lmbook:1},'',location.href)}catch(e){}
-    if(ready){var i=insets();post('insets',i);post('opened')}
-  }
-  function closeBook(fromPop){
-    if(!open) return;
-    open=false;layer.classList.remove('on');layer.setAttribute('aria-hidden','true');
-    post('closed');depth=0;
-    if(!fromPop&&history.state&&history.state.lmbook){skip=true;try{history.back()}catch(e){skip=false}}
-  }
-  window.addEventListener('message',function(e){
-    if(e.origin!==location.origin||!frame||e.source!==frame.contentWindow) return;
-    var d=e.data;if(!d||d.lm!=='book') return;
-    if(d.t==='ready'){ready=true;post('insets',insets());if(open)post('opened')}
-    else if(d.t==='depth')depth=d.n|0;
-    else if(d.t==='close')closeBook(false);
-  });
-  /* phone Back button: step back inside the book first, and only leave the book from its first screen */
-  window.addEventListener('popstate',function(){
-    if(skip){skip=false;return}
-    if(!open) return;
-    if(depth>0){post('back');try{history.pushState({lmbook:1},'',location.href)}catch(e){}}
-    else closeBook(true);
-  });
-  document.addEventListener('click',function(e){
-    var a=e.target&&e.target.closest?e.target.closest('a[href="book/"],a[href="./book/"]'):null;
-    if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey) return;
-    e.preventDefault();openBook();
-  },true);
-  /* warm it up quietly a few seconds after the app opens, so the first tap is instant */
-  setTimeout(function(){try{if(typeof user!=='undefined'&&user&&!layer&&!(navigator.connection&&navigator.connection.saveData))build()}catch(e){}},6000);
-})();
-</script>
 </body>
 </html>
