@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>document.documentElement.dataset.theme='light'</script>
+<script>(function(){var d='dark';try{var s=JSON.parse(localStorage.getItem('lm:set')||'{}');if(s.pv===3&&s.mode==='light')d='light'}catch(e){}document.documentElement.dataset.theme=d})()</script>
 <meta name="color-scheme" content="dark light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lemba — Writer, Poet & Storyteller</title>
 <meta name="description" content="Poetry, reflections, essays and fiction on love, loss, faith and human existence, by Zambian writer Lament Mulundu.">
-<meta name="theme-color" content="#67a6f6">
+<meta name="theme-color" content="#0e0e0e">
 <meta property="og:title" content="Lemba — Writer, Poet & Storyteller">
 <meta property="og:description" content="Stories, poems and reflections on love, loss, faith and the quiet battles that shape who we become. Free to read, and the home of my upcoming book.">
 <meta property="og:type" content="website">
@@ -409,7 +409,7 @@ dialog:focus,dialog:focus-visible,.oslides:focus,.oslides:focus-visible,.page:fo
 .rpop .rw{display:flex;gap:8px;margin-bottom:14px}.rpop .rw:last-child{margin-bottom:0}
 .rpop .rw button{flex:1;padding:10px 4px;border-radius:12px;background:var(--s2);border:1px solid var(--line);color:var(--tx);font-size:.82rem;font-weight:500;line-height:1.1}
 .rpop .rw button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
-.rpop .rw button.pgd{background:#11100F;color:#efede8}.rpop .rw button.pgs{background:#f1e7d3;color:#2b2218}.rpop .rw button.pgl{background:#f7f5f0;color:#1d1c19}
+.rpop .rw button.pgd{background:#11100F;color:#efede8}.rpop .rw button.pgb{background:#000;color:#fff}.rpop .rw button.pgs{background:#f1e7d3;color:#2b2218}.rpop .rw button.pgl{background:#f7f5f0;color:#1d1c19}
 dialog.reader{max-width:100%}
 dialog.reader[open]{animation:rIn .42s cubic-bezier(.22,1,.36,1)}
 dialog.reader.out{animation:rOut .21s ease forwards}
@@ -1291,7 +1291,7 @@ try{var _n=localStorage.getItem('lm:nm');if(_n){var _s=document.getElementById('
 </script>
 
 
-<header class="top"><span class="brand">LEMBA<i class="bm"></i></span><div class="tr"><span id="pageTitle">Home</span><button class="ib" type="button" data-search aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="ib bell" id="hBell" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="bdg" hidden></i></button><button class="ib hav" id="hAv" type="button" hidden aria-label="Your profile"></button><button class="hlogin" id="hLogin" type="button" data-auth="login" hidden>Log in</button></div></header>
+<header class="top"><span class="brand">LEMBA<i class="bm"></i></span><div class="tr"><span id="pageTitle">Home</span><button class="ib" type="button" data-search aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button class="ib" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="ib bell" id="hBell" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="bdg" hidden></i></button><button class="ib hav" id="hAv" type="button" hidden aria-label="Your profile"></button><button class="hlogin" id="hLogin" type="button" data-auth="login" hidden>Log in</button></div></header>
 <div id="bellPanel" hidden role="dialog" aria-label="Notifications"></div>
 
 <main id="pager" aria-label="Swipe left or right to move between pages">
@@ -1303,7 +1303,7 @@ try{var _n=localStorage.getItem('lm:nm');if(_n){var _s=document.getElementById('
   <div class="rise"><h2 class="rt" style="margin-top:20px">Browse by topic</h2><div class="tgrid" id="hl"></div></div>
   <div class="rise"><h2 class="rt" style="margin-top:14px"><span id="latestT">Latest pieces</span><button class="lnk" type="button" data-seeall>See all →</button></h2><div class="rail" id="latest"></div></div>
   <div class="rise" id="xfeedW" hidden><h2 class="rt" style="margin-top:14px">Latest post</h2><div id="xfeed"></div></div>
-  <div class="rise getapp" id="getApp" hidden><div class="glass acc gacard"><div class="gat"><b id="getAppT">Get the Android app</b><small>Open Lemba straight from your home screen.</small></div><a class="btn primary" id="getAppBtn" href="downloads/Lemba.apk" download>Download the app</a><button class="lnk" id="getAppPwa" type="button" hidden>Or add it to your Home Screen</button><small class="gahint" id="getAppHint"></small></div></div>
+  <div class="rise getapp" id="getApp" hidden><div class="glass acc gacard"><div class="gat"><b id="getAppT">Get the Android app</b><small>Open Lemba straight from your home screen.</small></div><a class="btn primary" id="getAppBtn" href="https://github.com/mulundugabani-maker/lament-mulundu/releases/latest/download/Lemba.apk">Download the app</a><button class="lnk" id="getAppPwa" type="button" hidden>Or add it to your Home Screen</button><small class="gahint" id="getAppHint"></small></div></div>
 </div></section>
 
 <section class="page" id="p-search" data-title="Search"><div class="inner">
@@ -1402,7 +1402,7 @@ try{var _n=localStorage.getItem('lm:nm');if(_n){var _s=document.getElementById('
 <div class="cta2"><button class="btn" type="button" id="ePrev">Preview</button><button class="btn" type="button" id="eDraft">Save as draft</button><button class="btn primary" type="submit" id="ePub">Publish</button></div>
 <button class="lnk dng" type="button" id="eDel" hidden>Delete this post</button>
 </form><div class="reader" id="ePv" hidden></div></div></dialog>
-<dialog class="reader" id="reader" aria-label="Reader"><div class="rbar" id="rbar"></div><div class="mauto" id="mAuto" hidden></div><div class="ri"><div class="rc"><button class="ib" type="button" id="rClose" aria-label="Close">✕</button><div class="rg"><button class="ib" type="button" id="rShare" aria-label="Share this piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button class="ib" type="button" id="rSize" aria-label="Reading settings" aria-expanded="false">Aa</button></div><div class="rpop" id="rPop" hidden><h4>Text size</h4><div class="rw"><button type="button" data-rsz="s" style="font-size:.78rem">A</button><button type="button" data-rsz="m" style="font-size:.95rem">A</button><button type="button" data-rsz="l" style="font-size:1.12rem">A</button><button type="button" data-rsz="xl" style="font-size:1.3rem">A</button></div><h4>Page</h4><div class="rw"><button type="button" class="pgd" data-rpg="dark">Dark</button><button type="button" class="pgs" data-rpg="sepia">Sepia</button><button type="button" class="pgl" data-rpg="light">Light</button></div><div id="rMusic"></div></div><div class="mtip" id="mTip" hidden>Tip: tap <b>Aa</b> for calm music while you read.</div></div><div id="rBody"></div></div></dialog>
+<dialog class="reader" id="reader" aria-label="Reader"><div class="rbar" id="rbar"></div><div class="mauto" id="mAuto" hidden></div><div class="ri"><div class="rc"><button class="ib" type="button" id="rClose" aria-label="Close">✕</button><div class="rg"><button class="ib" type="button" id="rShare" aria-label="Share this piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button class="ib" type="button" id="rSize" aria-label="Reading settings" aria-expanded="false">Aa</button></div><div class="rpop" id="rPop" hidden><h4>Text size</h4><div class="rw"><button type="button" data-rsz="s" style="font-size:.78rem">A</button><button type="button" data-rsz="m" style="font-size:.95rem">A</button><button type="button" data-rsz="l" style="font-size:1.12rem">A</button><button type="button" data-rsz="xl" style="font-size:1.3rem">A</button></div><h4>Page</h4><div class="rw"><button type="button" class="pgd" data-rpg="dark">Dark</button><button type="button" class="pgb" data-rpg="black">Black</button><button type="button" class="pgs" data-rpg="sepia">Sepia</button><button type="button" class="pgl" data-rpg="light">White</button></div><div id="rMusic"></div></div><div class="mtip" id="mTip" hidden>Tip: tap <b>Aa</b> for calm music while you read.</div></div><div id="rBody"></div></div></dialog>
 
 <script>
 var IMG = {};
@@ -1544,8 +1544,10 @@ function rail(list){return '<div class="rail">'+list.map(function(x){return '<bu
 function setHtml(){var sz=SET.size,md=SET.mode,pp=SET.paper;
   function seg(key,cur,opts){return '<div class="seg">'+opts.map(function(o){return '<button type="button" data-set="'+key+':'+o[0]+'" class="'+(cur===o[0]?'on':'')+'">'+o[1]+'</button>'}).join('')+'</div>'}
   return '<h2 class="rt">Settings</h2><div class="glass acc setc" style="max-width:none">'+
-      '<div class="srow" style="border:0;padding-top:0"><span>Reader text size</span>'+seg('size',sz,[['s','Small'],['m','Medium'],['l','Large'],['xl','XL']])+'</div>'+
-   '<div class="srow"><span>Reader paper</span>'+seg('paper',pp,[['dark','Dark'],['light','Light'],['sepia','Sepia']])+'</div>'+
+      '<div class="srow" style="border:0;padding-top:0"><span>Appearance</span>'+seg('mode',md,[['dark','Black'],['light','White']])+'</div>'+
+   '<div class="srow"><span>Reader text size</span>'+seg('size',sz,[['s','Small'],['m','Medium'],['l','Large'],['xl','XL']])+'</div>'+
+   '<div class="srow"><span>Reader paper</span>'+seg('paper',pp,[['dark','Dark'],['black','Black'],['light','White'],['sepia','Sepia']])+'</div>'+
+   (window.LembaApp&&LembaApp.version?'<div class="srow"><span>App version <small style="color:var(--dim)">'+LembaApp.version()+'</small></span><button class="btn block" type="button" data-chkupd>Check for updates</button></div>':'')+
    (user?'<div class="srow"><span>Notifications</span><button class="btn block" type="button" data-notify>Email me about new pieces: '+(ST.notify?'On ✓':'Off')+'</button><small>You will be added to a list so I can email you when new work is out.</small></div>'+
     '<div class="srow"><details><summary>Privacy &amp; account</summary><button class="lnk" id="resetpw" type="button">Send me a password reset email</button><button class="lnk" type="button" data-privacy>How my data is used</button><button class="lnk" id="clearprog" type="button">Clear my reading progress</button><button class="lnk dng" id="delacc" type="button">Delete my account</button><small id="smsg"></small></details></div>':'<div class="srow"><button class="lnk" type="button" data-privacy>Privacy</button></div>')+'<div class="srow"><button class="lnk" id="tourAgain" type="button">Take the app tour</button></div></div>'}
 function renderAccount(){
@@ -1635,10 +1637,10 @@ function loadAdmin(){loadMyPosts();
 }
 
 /* ---- settings, home, search, comments, onboarding ---- */
-var SET={size:'m',mode:'light',paper:'dark'};try{var _s=JSON.parse(localStorage.getItem('lm:set')||'{}');if(_s.theme==='sepia'&&!_s.paper)_s.paper='sepia';delete _s.theme;SET=Object.assign(SET,_s);if(SET.pv!==2){SET.paper='dark';SET.pv=2}SET.mode='light';if(SET.paper==='normal')SET.paper='light'}catch(e){}
+var SET={size:'m',mode:'dark',paper:'dark'};try{var _s=JSON.parse(localStorage.getItem('lm:set')||'{}');if(_s.theme==='sepia'&&!_s.paper)_s.paper='sepia';delete _s.theme;SET=Object.assign(SET,_s);if(SET.pv!==3){SET.paper='dark';SET.mode='dark';SET.pv=3}if(SET.mode!=='light')SET.mode='dark';if(SET.paper==='normal')SET.paper='light'}catch(e){}
 var mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
-function resolved(){return 'light'}
-function applySet(){var t=resolved();document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#67a6f6';reader.dataset.size=SET.size;reader.dataset.paper=SET.paper}applySet();
+function resolved(){return SET.mode==='light'?'light':'dark'}
+function applySet(){var t=resolved();document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#ffffff':'#000000';try{if(window.LembaApp&&LembaApp.setBars)LembaApp.setBars(t==='light')}catch(e){};reader.dataset.size=SET.size;reader.dataset.paper=SET.paper==='black'?'dark':SET.paper;if(SET.paper==='black')reader.dataset.pure='1';else delete reader.dataset.pure}applySet();
 if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(SET.mode==='auto')applySet()});
 function saveSet(){try{localStorage.setItem('lm:set',JSON.stringify(SET))}catch(x){}}
 function endM(){var e=$('#rend');if(!e)return Math.max(1,reader.scrollHeight-reader.clientHeight);var t=e.getBoundingClientRect().top+reader.scrollTop-reader.getBoundingClientRect().top;return Math.max(1,t-reader.clientHeight*.75)}
@@ -1754,6 +1756,7 @@ onb.addEventListener('close',function(){if(authReady&&!user)setTimeout(showGate,
 /* ---- theme, reader size, privacy ---- */
 document.addEventListener('click',function(e){
   if(e.target.closest('[data-theme-toggle]')){SET.mode=resolved()==='dark'?'light':'dark';saveSet();applySet();renderAccount();return}
+  if(e.target.closest('[data-chkupd]')){try{LembaApp.checkForUpdate()}catch(x){}return}
   if(e.target.closest('[data-privacy]')){$('#priv').showModal();return}
   if(e.target.closest('#rSize')){togglePop();return}
 });
@@ -2724,6 +2727,69 @@ dialog.reader p,dialog.reader li,dialog.reader blockquote{text-align:left!import
 #splash h1,#splash h2,#splash b{color:var(--tx)!important}
 /* respect reduced-motion and keep scrolling light */
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style id="v21-editorial">
+/* v21 EDITORIAL: black and cream, serif headings, small mono labels, flat chrome (reference: reading-app library screens) */
+:root{--h:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+html:root[data-theme=dark]{--bg:#000;--s1:#0d0d0d;--s2:#181818;--line:rgba(255,255,255,.1);--tx:#f5f5f5;--dim:#a8a8a8;--grey:#767676;--acc:#f5f5f5;--acc-tx:#f5f5f5;--on-acc:#000;--gl:#0d0d0d;--gl2:transparent;--glb:rgba(255,255,255,.1);--hl:none;--gsh:none;--sh2:none;--lgf:#0d0d0d;--lgf-s:#0d0d0d;--lge:rgba(255,255,255,.1);--lgh:none;--lgs:none;--lgs-f:none;--lg-ico:#a8a8a8;--lg-ico-on:#f5f5f5;--hi:rgba(255,255,255,.12);--gb:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));--gbd:rgba(255,255,255,.15);--gbh:inset 0 1px 0 rgba(255,255,255,.2);--pr:linear-gradient(180deg,#ffffff,#e6e6e6);--pr-h:inset 0 1px 0 #fff;--dsh:0 6px 20px rgba(0,0,0,.6);color-scheme:dark}
+html:root[data-theme=light]{--bg:#fff;--s1:#f6f6f4;--s2:#ececea;--line:rgba(0,0,0,.09);--tx:#1f1f1f;--dim:#6b6b6b;--grey:#9a9a9a;--acc:#1f1f1f;--acc-tx:#1f1f1f;--on-acc:#fff;--gl:#f6f6f4;--gl2:transparent;--glb:rgba(0,0,0,.09);--hl:none;--gsh:none;--sh2:none;--lgf:#f6f6f4;--lgf-s:#f6f6f4;--lge:rgba(0,0,0,.09);--lgh:none;--lgs:none;--lgs-f:none;--lg-ico:#6b6b6b;--lg-ico-on:#1f1f1f;--hi:rgba(0,0,0,.07);--gb:linear-gradient(180deg,#ffffff,#f1f1ef);--gbd:rgba(0,0,0,.1);--gbh:inset 0 1px 0 #fff;--pr:linear-gradient(180deg,#333,#171717);--pr-h:inset 0 1px 0 rgba(255,255,255,.2);--dsh:0 8px 24px rgba(0,0,0,.12);color-scheme:light}
+html:root[data-theme] body,html:root[data-theme] #splash,html:root[data-theme] .page{background:var(--bg)!important;color:var(--tx)}
+html:root[data-theme] body::before,html:root[data-theme] body::after{display:none!important}
+/* type: serif headings, mono labels */
+html:root[data-theme] h1,html:root[data-theme] h2,html:root[data-theme] h3,html:root[data-theme] .ptitle,html:root[data-theme] .rt,html:root[data-theme] .bk-hero-t{font-family:var(--h)!important;font-weight:600!important;letter-spacing:-.025em!important;color:var(--tx)}
+html:root[data-theme] .ptitle{font-size:clamp(1.8rem,7.6vw,2.3rem)!important;line-height:1.1}
+html:root[data-theme] .rt{font-size:1.35rem!important;margin:28px 0 14px!important}
+html:root[data-theme] .ptitle.bk-hero-t{font-size:clamp(1.7rem,7.2vw,2.15rem)!important;line-height:1.1!important}
+html:root[data-theme] .bk-hero-s,html:root[data-theme] .hello,html:root[data-theme] .eyebrow,html:root[data-theme] .sec-h,html:root[data-theme] .lbl,html:root[data-theme] .rt small,html:root[data-theme] .gat small{font-family:var(--h)!important;font-size:.72rem!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--dim)!important;font-weight:500!important}
+html:root[data-theme] .lnk,html:root[data-theme] .rt .lnk{font-family:var(--h)!important;font-size:.8rem!important;letter-spacing:0;text-transform:none;color:var(--dim)!important;font-weight:500}
+/* header: flat, serif wordmark */
+html:root[data-theme] .top{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;padding:calc(10px + env(safe-area-inset-top)) 16px 8px 18px!important;background:var(--bg)!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;z-index:60}
+html:root[data-theme] .top .brand{font-family:var(--h)!important;font-size:1.05rem!important;letter-spacing:.26em!important;text-transform:uppercase;color:var(--tx)!important;font-weight:600!important}
+html:root[data-theme] .top .ib{width:38px!important;height:38px!important;border-radius:50%!important;background:var(--gb)!important;border:1px solid var(--gbd)!important;box-shadow:var(--gbh)!important;color:var(--tx)!important;margin-left:4px}
+html:root[data-theme] .top .ib svg{stroke:currentColor;width:22px;height:22px}
+html:root[data-theme] .top .hlogin{background:var(--tx)!important;color:var(--bg)!important;border:0!important;border-radius:999px;font-weight:600;font-size:.8rem;padding:8px 16px}
+/* buttons: cream/white pill with small mono caps */
+html:root[data-theme] .btn,html:root[data-theme] .bkad-btn{background:var(--gb)!important;border:1px solid var(--gbd)!important;box-shadow:var(--gbh)!important;color:var(--tx)!important;border-radius:999px!important;font-family:var(--h)!important;font-size:.92rem!important;letter-spacing:0;text-transform:none;font-weight:600!important}
+html:root[data-theme] .btn.primary,html:root[data-theme] .bkad-btn.primary,html:root[data-theme] .msgc .mi,html:root[data-theme] .chm.me{background:var(--pr)!important;color:var(--on-acc)!important;border-color:transparent!important;box-shadow:var(--pr-h)!important}
+html:root[data-theme] .btn::after{display:none!important}
+/* chips, tabs, segmented buttons: white pill when selected */
+html:root[data-theme] .tabs .tab,html:root[data-theme] .chips span,html:root[data-theme] .tags span{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:var(--dim)!important;font-family:var(--sans,inherit);font-size:.82rem!important;letter-spacing:0;text-transform:none;border-radius:999px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root[data-theme] .seg{background:transparent!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:999px!important}
+html:root[data-theme] .seg button{color:var(--dim)!important;background:transparent!important;font-size:.82rem;letter-spacing:0}
+html:root[data-theme] .tabs .tab[aria-selected=true],html:root[data-theme] .tab[aria-selected=true],html:root[data-theme] .seg button.on{background:var(--tx)!important;background-image:none!important;color:var(--bg)!important;border-color:transparent!important;box-shadow:none!important;font-weight:600!important}
+/* surfaces: flat, hairline, no blur */
+html:root[data-theme] .glass,html:root[data-theme] .sbar,html:root[data-theme] .card,html:root[data-theme] .xp,html:root[data-theme] .cc,html:root[data-theme] .sr,html:root[data-theme] .svi,html:root[data-theme] .msgc,html:root[data-theme] .by,html:root[data-theme] .xm,html:root[data-theme] .ptile,html:root[data-theme] .gacard,html:root[data-theme] #bellPanel,html:root[data-theme] #rPop{background:var(--s1)!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:18px}
+html:root[data-theme] .glass::before,html:root[data-theme] .glass::after{display:none!important}
+html:root[data-theme] .sbar input{color:var(--tx)!important;font-family:inherit}
+html:root[data-theme] input,html:root[data-theme] textarea{color:var(--tx)}
+html:root[data-theme] dialog:not(.reader){background:var(--s1)!important;background-image:none!important;color:var(--tx)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+/* piece cards and topic tiles */
+html:root[data-theme] .mini{border-radius:18px!important;border:0!important;box-shadow:none!important;background:var(--s1)!important}
+html:root[data-theme] .mini .mt,html:root[data-theme] .mini h3,html:root[data-theme] .mini b{font-family:var(--h)!important;font-weight:600!important}
+html:root[data-theme] .hl .gi,html:root[data-theme] .tgrid .gi,html:root[data-theme] .hl .gi.t1,html:root[data-theme] .hl .gi.t2,html:root[data-theme] .hl .gi.t3,html:root[data-theme] .hl .gi.t4,html:root[data-theme] .hl .gi.t5,html:root[data-theme] .hl .gi.t6{background:var(--s1)!important;background-image:none!important;color:var(--tx)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:16px!important}
+html:root[data-theme] .hl .gi svg{stroke:var(--tx)!important}
+/* bottom bar: flat, icon over label, selected = bright */
+html:root[data-theme] .dock{left:50%!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(calc(100% - 32px),392px)!important;max-width:none!important;padding:6px!important;border-radius:24px!important;background:var(--s1)!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:var(--dsh)!important;display:flex!important;justify-content:space-between!important;gap:2px}
+html:root[data-theme] .dock button{color:var(--grey)!important;background:transparent!important;box-shadow:none!important;background-image:none!important}
+html:root[data-theme] .dock button span{color:inherit!important;text-shadow:none!important;font-size:.68rem!important;font-weight:500}
+html:root[data-theme] .dock .gi{color:inherit!important;background:transparent!important;box-shadow:none!important}
+html:root[data-theme] .dock button{flex:1 1 0;border-radius:18px!important;padding:8px 2px 7px!important}
+html:root[data-theme] .dock button.on,html:root[data-theme] .dock button[aria-current=page]{background:var(--hi)!important;color:var(--tx)!important;box-shadow:var(--gbh)!important}
+html:root[data-theme] .dock button.on span,html:root[data-theme] .dock button.on .gi{color:var(--tx)!important}
+/* reader papers: black and cream */
+html:root[data-theme] dialog.reader[data-pure]{--bg:#000;--s1:#0d0d0d;--s2:#181818;--hdr:#000;background:#000!important;color:#f5f5f5}
+html:root[data-theme] dialog.reader[data-paper=light]{--bg:#fff;--s1:#f6f6f4;--s2:#ececea;--tx:#1f1f1f;--dim:#6b6b6b;--grey:#9a9a9a;--hdr:#fff;background:#fff!important;color:#1f1f1f}
+html:root[data-theme] .rt::before{display:none!important}
+html:root[data-theme] .mini .mnew{background:var(--tx)!important;color:var(--bg)!important}
+/* gold: New tag, selected tabs (also in admin), Open the book */
+html:root[data-theme]{--gold:linear-gradient(180deg,#e8c982,#c99b46);--gold-tx:#2a1d06;--gold-h:inset 0 1px 0 rgba(255,255,255,.5)}
+html:root[data-theme] .mini .mnew,html:root[data-theme] .tabs .tab[aria-selected=true],html:root[data-theme] .tab[aria-selected=true],html:root[data-theme] .seg button.on,html:root[data-theme] .adm button.on,html:root[data-theme] .adm [aria-selected=true],html:root[data-theme] #bkAdmin button.on,html:root[data-theme] #bkAdmin [aria-selected=true],html:root[data-theme] .btn.primary.bk-hero-b{background:var(--gold)!important;background-image:var(--gold)!important;color:var(--gold-tx)!important;border-color:transparent!important;box-shadow:var(--gold-h)!important}
+/* topic tiles keep their own colours, matching the piece covers */
+html:root[data-theme] .hl .gi.t1{--c:#c4546f}html:root[data-theme] .hl .gi.t2{--c:#f08a3c}html:root[data-theme] .hl .gi.t3{--c:#3b8fe8}html:root[data-theme] .hl .gi.t4{--c:#7a2a40}html:root[data-theme] .hl .gi.t5{--c:#7860bf}html:root[data-theme] .hl .gi.t6{--c:#5d6b7a}
+html:root[data-theme] .hl .gi,html:root[data-theme] .tgrid .gi,html:root[data-theme] .hl .gi.t1,html:root[data-theme] .hl .gi.t2,html:root[data-theme] .hl .gi.t3,html:root[data-theme] .hl .gi.t4,html:root[data-theme] .hl .gi.t5,html:root[data-theme] .hl .gi.t6{background:var(--c)!important;border:0!important;color:#fff!important}
+html:root[data-theme] .hl .gi svg{stroke:#fff!important}
+html:root[data-theme] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root[data-theme] .page,html:root[data-theme] .rail{will-change:auto}
 </style>
 </body>
 </html>
