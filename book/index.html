@@ -206,6 +206,20 @@ form.req input::placeholder{color:#6f5a3c}
   transition:transform .35s;z-index:60;max-width:90vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 </style>
+<style>
+.pay{width:100%;margin:14px 0;padding:20px;border-radius:24px;text-align:center;color:#efe4cf;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+.pay.light{color:#14120e;background:rgba(246,244,239,.94);border-color:rgba(24,21,16,.18);box-shadow:inset 0 1px 0 #fff}
+.pay .kicker,.pay p,.pay h3{color:inherit}
+.pay .amt{font-size:2.8rem;font-weight:700}
+.pay .ops{display:flex;gap:8px;margin:10px 0}
+.pay .op{flex:1;padding:10px;border-radius:999px;border:1px solid currentColor}
+.pay .op.on{background:#d8b45a;border-color:#d8b45a;color:#14120e}
+.pay input{width:100%;margin-bottom:10px;padding:12px;border-radius:14px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit}
+.pay .btn{width:100%}
+.pay .payerr{font-weight:600}
+.pay .spin{width:36px;height:36px;margin:14px auto;border-radius:50%;border:3px solid rgba(216,180,90,.3);border-top-color:#d8b45a;animation:payspin 1s linear infinite}
+@keyframes payspin{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
 
@@ -512,13 +526,13 @@ const tkey = (id) => 'lm:book:txt:' + uid() + ':' + id;
 function readCache() { try { return JSON.parse(localStorage.getItem(ckey()) || 'null'); } catch (e) { return null; } }
 function writeCache() {
   try {
-    localStorage.setItem(ckey(), JSON.stringify({ access, done, chaptersDone, settings,
+    localStorage.setItem(ckey(), JSON.stringify({ access, until: PAY_API && pass && !pass.lifetime ? Date.parse(pass.subscription_expires_at) : 0, done, chaptersDone, settings,
       chs: PARTS.filter((p) => p.no).map((p) => ({ id: p.id, no: p.no, label: p.label, title: p.title })) }));
   } catch (e) {}
   PARTS.filter((p) => p.no && p.paras.length).forEach((p) => { try { localStorage.setItem(tkey(p.id), JSON.stringify(p.paras)); } catch (e) {} });
 }
 function hydrate(c) {
-  access = !!c.access; done = c.done || []; chaptersDone = c.chaptersDone || 0;
+  access = !!c.access && (!c.until || c.until > Date.now()); done = c.done || []; chaptersDone = c.chaptersDone || 0;
   if (c.settings) settings = Object.assign({}, DEF_SET, c.settings);
   buildParts((c.chs || []).map((x) => {
     let paras = []; try { paras = JSON.parse(localStorage.getItem(tkey(x.id)) || '[]') || []; } catch (e) {}
@@ -565,12 +579,90 @@ function unlocked(i) {
   return done.includes(PARTS[i - 1].id);
 }
 
+/* ================= paid passes (server decides price and access) ================= */
+const PAY_API = '';   // PASTE your server address here, e.g. https://lemba-pay.onrender.com
+let pass = null, payRef = null, payOp = 'airtel', payPhone = '', payMsg = '', paySkew = 0, polling = false;
+async function api(path, body) {
+  const r = await fetch(PAY_API + path, { method: body ? 'POST' : 'GET',
+    headers: Object.assign({ Authorization: 'Bearer ' + await user.getIdToken() }, body ? { 'Content-Type': 'application/json' } : {}),
+    body: body && JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Could not reach the payment server.'), { status: r.status });
+  return j;
+}
+async function loadPass() {
+  pass = await api('/me');
+  paySkew = Date.parse(pass.price.serverNow) - Date.now();
+  if (!payRef) { try { payRef = localStorage.getItem('lm:pay:' + uid()); } catch (e) {} }
+  if (payRef) poll();
+}
+function setRef(r) { payRef = r; try { r ? localStorage.setItem('lm:pay:' + uid(), r) : localStorage.removeItem('lm:pay:' + uid()); } catch (e) {} }
+async function poll() {
+  if (polling) return; polling = true;
+  const ref = payRef, who = uid();
+  for (let i = 0; i < 60 && payRef === ref && uid() === who; i++) {
+    try {
+      const p = await api('/payments/' + ref);
+      if (p.status === 'successful') { setRef(null); payMsg = ''; polling = false; await startLoad(); toast('Payment received. The book is open.'); renderAccess(); return; }
+      if (p.status !== 'pending') { setRef(null); payMsg = 'Payment not completed. ' + (p.reason || 'Please try again.'); break; }
+    } catch (e) { if (e.status === 404) { setRef(null); break; } }
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  if (payRef === ref && uid() === who) { setRef(null); payMsg = 'Still not confirmed. If money left your phone, reopen the book in a few minutes.'; }
+  polling = false;
+  if (view === 'access') renderAccess();
+}
+function lightApp() {
+  let t = '';
+  try { t = window.parent.document.documentElement.dataset.theme || ''; } catch (e) {}
+  return t ? t === 'light' : matchMedia('(prefers-color-scheme: light)').matches;
+}
+function leftText(iso) {
+  const m = Math.max(0, Math.floor((Date.parse(iso) - Date.now() - paySkew) / 60000));
+  return Math.floor(m / 1440) + 'd ' + Math.floor(m % 1440 / 60) + 'h ' + (m % 60) + 'm';
+}
+setInterval(() => { const n = document.getElementById('payLeft'); if (n && pass) n.textContent = leftText(pass.price.earlyAccessEndsAt); }, 15000);
+function renderPaywall(box) {
+  if (!pass) { box.append(el('p', '', 'Could not load the price. Check your connection and open the book again.')); return; }
+  const p = pass.price, card = el('div', 'pay' + (lightApp() ? ' light' : ''));
+  if (payRef) {
+    card.append(el('h3', '', 'Waiting for PIN approval'), el('div', 'spin'), el('p', '', 'Check your phone and enter your mobile money PIN. This page unlocks by itself.'));
+    box.append(card); return;
+  }
+  card.append(el('p', 'kicker', (p.early ? 'Early access · ' : '') + p.days + '-day pass'), el('div', 'amt', 'K' + p.amount));
+  card.append(el('p', '', 'The mobile money fee is added on top.'));
+  if (p.early) { const c = el('p', '', 'Early price ends in '); const n = el('b', '', leftText(p.earlyAccessEndsAt)); n.id = 'payLeft'; c.append(n); card.append(c); }
+  const f = el('form', 'req'), ops = el('div', 'ops');
+  [['airtel', 'Airtel'], ['mtn', 'MTN'], ['zamtel', 'Zamtel']].forEach(([k, name]) => {
+    const b = el('button', 'op' + (payOp === k ? ' on' : ''), name); b.type = 'button';
+    b.onclick = () => { payOp = k; [...ops.children].forEach((x) => x.classList.toggle('on', x === b)); };
+    ops.append(b);
+  });
+  const i = el('input'); i.type = 'tel'; i.inputMode = 'numeric'; i.placeholder = 'Mobile money number, e.g. 0971234567'; i.required = true; i.value = payPhone; i.setAttribute('aria-label', 'Mobile money number');
+  i.oninput = () => { payPhone = i.value; };
+  const b = el('button', 'btn gold', 'Pay K' + p.amount); b.type = 'submit';
+  f.append(ops, i, b);
+  f.onsubmit = async (e) => {
+    e.preventDefault(); b.disabled = true; payMsg = '';
+    try { const r = await api('/subscribe', { phone: i.value, operator: payOp }); setRef(r.reference); renderAccess(); poll(); }
+    catch (err) { payMsg = err.message; renderAccess(); }
+  };
+  card.append(f);
+  if (payMsg) card.append(el('p', 'payerr', payMsg));
+  box.append(card);
+}
+
 /* ================= loading ================= */
 async function loadChapters() {
   const out = [];
   const last = isAdminUser() ? 60 : chaptersDone + 1;
   for (let k = 1; k <= last; k++) {
     try {
+      if (PAY_API) {
+        const c = await api('/chapters/ch-' + pad2(k));
+        out.push({ id: c.id, no: k, label: c.label || ('Chapter ' + k), title: c.title, paras: c.paras });
+        continue;
+      }
       const s = await getDoc(doc(db, 'book', 'ch-' + pad2(k)));
       if (!s.exists()) break;
       const x = s.data();
@@ -590,6 +682,9 @@ async function loadUser() {
   ]);
   if (set && set.exists()) settings = Object.assign({}, DEF_SET, set.data());
   access = (acc && acc.exists()) || isAdminUser();
+  if (PAY_API) {
+    try { await loadPass(); access = pass.entitled; } catch (e) { loadErr = e; }
+  }
   const pd = prog && prog.exists() ? prog.data() : {};
   done = Array.isArray(pd.done) ? pd.done : [];
   chaptersDone = typeof pd.chapters === 'number' ? pd.chapters : 0;
@@ -776,7 +871,12 @@ function renderAccess() {
   const box = $('#abody');
   box.textContent = '';
   box.append(el('p', 'kicker', 'Before you begin'), el('h2', '', 'Get access'));
+  if (PAY_API && user && !access) { renderPaywall(box); return; }
   if (access) {
+    if (PAY_API && pass && !pass.lifetime && pass.subscription_expires_at) {
+      box.append(el('p', '', 'Your pass runs until ' + new Date(pass.subscription_expires_at).toLocaleDateString('en-GB', { timeZone: 'Africa/Lusaka', day: 'numeric', month: 'long', year: 'numeric' }) + '. Renewing adds days on top.'));
+      renderPaywall(box);
+    }
     box.append(el('p', '', 'Your access is confirmed. Thank you for supporting this book.'));
     box.append(el('p', '', 'Each part opens when you finish the one before it.'));
     const b = el('button', 'btn gold', 'Begin reading'); b.type = 'button';
