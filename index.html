@@ -2827,5 +2827,54 @@ html:root[data-theme] .page,html:root[data-theme] .rail{will-change:auto}
   });
 })();
 </script>
+<style>
+/* liquid glass */
+:root{--g-rim:rgba(255,255,255,.32);--g-top:rgba(255,255,255,.72);--g-bot:rgba(255,255,255,.28);--g-side:rgba(255,255,255,.22);--g-bright:1.12;
+ --g-iris:conic-gradient(from 210deg,rgba(255,255,255,.85),rgba(110,215,255,.72),rgba(190,145,255,.62),rgba(255,195,120,.65),rgba(255,255,255,.85))}
+:root[data-theme=light]{--g-rim:rgba(24,21,16,.18);--g-top:rgba(255,255,255,.96);--g-bot:rgba(120,92,32,.16);--g-side:rgba(24,21,16,.11);--g-bright:1.03;
+ --g-iris:conic-gradient(from 210deg,rgba(179,135,40,.45),rgba(0,150,220,.65),rgba(130,82,235,.52),rgba(225,130,28,.56),rgba(179,135,40,.45))}
+html:root[data-theme] header.top{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root[data-theme] header.top::before,html:root[data-theme] header.top::after{display:none!important}
+html:root[data-theme] header.top .ib,html:root[data-theme] #dock,html:root[data-theme] .jn .tag,html:root[data-theme] .cb .tag{
+ background:transparent!important;border:1px solid var(--g-rim)!important;border-radius:9999px!important;isolation:isolate;
+ -webkit-backdrop-filter:blur(6px) saturate(140%)!important;backdrop-filter:blur(6px) saturate(140%)!important;
+ box-shadow:inset 0 1px 0 var(--g-top),inset 0 -1px 0 var(--g-bot),inset 1px 0 0 var(--g-side),inset -1px 0 0 var(--g-side)!important}
+html:root[data-theme] #dock::before,html:root[data-theme] #dock::after{display:none!important}
+html:root[data-theme] #dock{touch-action:none}
+html:root[data-theme] #dock button{position:relative;z-index:1;background:transparent!important;border:0!important;box-shadow:none!important}
+html:root[data-theme] #dock .lq{display:block!important;border-radius:9999px!important;background:transparent!important;border:0!important;
+ -webkit-backdrop-filter:blur(2px) saturate(190%) brightness(var(--g-bright))!important;backdrop-filter:blur(2px) saturate(190%) brightness(var(--g-bright))!important;
+ box-shadow:inset 0 1px 0 var(--g-top),inset 0 -1px 0 var(--g-bot)!important;transition:transform .42s cubic-bezier(.22,1.28,.36,1)!important}
+html:root[data-theme] #dock .lq::before{content:""!important;display:block!important;position:absolute;inset:0;padding:1.5px;border-radius:inherit;opacity:1;background:var(--g-iris)!important;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:root[data-theme] #dock .lq::after{display:none!important}
+html:root[data-theme] #dock.drag .lq{transition:none!important}
+</style>
+<script>
+/* water droplet: stretches as it slides, and can be dragged across the tabs */
+(function(){
+  var dock=document.getElementById('dock'),lq=dock&&dock.querySelector('.lq');if(!lq)return;
+  var tabs=dock.querySelectorAll('button[data-i]'),start=null,drag=false,at=0,last=null;
+  new MutationObserver(function(){
+    var on=dock.querySelector('button.on');if(!on||on===last)return;
+    if(last&&!drag&&lq.animate)lq.animate([{scale:'1 1'},{scale:'1.16 .92',offset:.4},{scale:'1 1'}],{duration:420});
+    last=on;
+  }).observe(dock,{subtree:true,attributes:true,attributeFilter:['class']});
+  last=dock.querySelector('button.on');
+  dock.addEventListener('pointerdown',function(e){start=e.clientX});
+  dock.addEventListener('pointermove',function(e){
+    if(start===null||(!drag&&Math.abs(e.clientX-start)<8))return;
+    if(!drag){drag=true;dock.classList.add('drag');dock.setPointerCapture(e.pointerId)}
+    var w=lq.offsetWidth,x=e.clientX-dock.getBoundingClientRect().left-lq.offsetLeft-w/2;
+    x=Math.max(0,Math.min(x,w*(tabs.length-1)));at=Math.round(x/w);
+    lq.style.setProperty('transform','translateX('+x+'px)','important');
+  });
+  function end(){
+    start=null;if(!drag)return;drag=false;dock.classList.remove('drag');
+    lq.style.removeProperty('transform');tabs[at].click();
+  }
+  dock.addEventListener('pointerup',end);dock.addEventListener('pointercancel',end);
+})();
+</script>
 </body>
 </html>
